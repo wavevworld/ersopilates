@@ -34,6 +34,10 @@ class TestimonialResource extends Resource
                 TextInput::make('author_name')
                     ->required()
                     ->maxLength(255),
+                TextInput::make('author_role')
+                    ->label('Author role')
+                    ->helperText('Optional, e.g. "former collegiate athlete".')
+                    ->maxLength(255),
                 Textarea::make('quote')
                     ->required()
                     ->rows(6)
@@ -49,6 +53,7 @@ class TestimonialResource extends Resource
             ->recordTitleAttribute('author_name')
             ->columns([
                 TextColumn::make('author_name')
+                    ->description(fn (Testimonial $record): ?string => $record->author_role)
                     ->searchable(),
                 TextColumn::make('quote')
                     ->limit(80),

@@ -34,10 +34,13 @@ it('forbids users whose email is not listed', function () {
 
 it('creates a testimonial', function () {
     Livewire::test(ManageTestimonials::class)
-        ->callAction(CreateAction::class, ['author_name' => 'Jane D.', 'quote' => 'Great'])
+        ->callAction(CreateAction::class, ['author_name' => 'Jane D.', 'author_role' => 'Dancer', 'quote' => 'Great'])
         ->assertHasNoFormErrors();
 
-    expect(Testimonial::query()->sole()->author_name)->toBe('Jane D.');
+    $testimonial = Testimonial::query()->sole();
+
+    expect($testimonial->author_name)->toBe('Jane D.')
+        ->and($testimonial->author_role)->toBe('Dancer');
 });
 
 it('edits a testimonial', function () {

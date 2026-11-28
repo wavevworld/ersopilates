@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['author_name', 'quote', 'sort_order', 'is_published'])]
+#[Fillable(['author_name', 'author_role', 'quote', 'sort_order', 'is_published'])]
 class Testimonial extends Model
 {
     /** @use HasFactory<TestimonialFactory> */

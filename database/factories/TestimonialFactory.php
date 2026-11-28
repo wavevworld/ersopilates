@@ -19,6 +19,7 @@ class TestimonialFactory extends Factory
     {
         return [
             'author_name' => fake()->firstName(),
+            'author_role' => null,
             'quote' => fake()->paragraph(),
             'sort_order' => 0,
             'is_published' => false,
