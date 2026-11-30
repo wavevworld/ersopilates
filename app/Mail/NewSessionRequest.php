@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Mail;
+
+use App\Filament\Resources\SessionRequests\SessionRequestResource;
+use App\Models\SessionRequest;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
+
+class NewSessionRequest extends Mailable implements ShouldQueue
+{
+    use Queueable, SerializesModels;
+
+    public function __construct(public SessionRequest $sessionRequest) {}
+
+    public function envelope(): Envelope
+    {
+        return new Envelope(
+            replyTo: [new Address($this->sessionRequest->email, $this->sessionRequest->name)],
+            subject: 'New session request from '.$this->sessionRequest->name,
+        );
+    }
+
+    public function content(): Content
+    {
+        return new Content(
+            markdown: 'mail.new-session-request',
+            with: [
+                'adminUrl' => SessionRequestResource::getUrl('index'),
+            ],
+        );
+    }
+}
