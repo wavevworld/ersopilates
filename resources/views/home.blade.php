@@ -1,0 +1,152 @@
+@php
+    $studio = config('studio');
+    $address = $studio['address'];
+@endphp
+
+<x-layouts.site
+    title="ErSo Pilates | Classical Pilates in Hermosa Beach"
+    description="Private classical Pilates sessions with Sofya Ershova in Hermosa Beach: for dancers, athletes, recovery after injury, and pre and post natal clients."
+    :og-image="Vite::asset('resources/images/hero-inversion.webp')"
+>
+    @push('head')
+        <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR) !!}</script>
+    @endpush
+
+    <div class="bg-wall">
+        <header class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-5">
+            <a href="{{ route('home') }}" class="font-display text-[1.35rem] font-medium no-underline">{{ $studio['name'] }}</a>
+            <nav aria-label="Main" class="flex flex-wrap gap-x-6 gap-y-2 text-[0.95rem]">
+                <a href="#about" class="py-1.5 no-underline hover:underline">About</a>
+                @if ($services->isNotEmpty())
+                    <a href="#sessions" class="py-1.5 no-underline hover:underline">Sessions</a>
+                @endif
+                @if ($testimonials->isNotEmpty())
+                    <a href="#clients" class="py-1.5 no-underline hover:underline">Clients</a>
+                @endif
+                <a href="#book" class="py-1.5 no-underline hover:underline">Book</a>
+            </nav>
+        </header>
+
+        <section class="wrap grid items-end gap-[clamp(2rem,5vw,5rem)] pt-[clamp(1.5rem,4vw,3rem)] md:grid-cols-[1.1fr_0.9fr]">
+            <div class="grid min-w-0 justify-items-start gap-7 md:pb-[clamp(2rem,6vw,5rem)]">
+                <h1>Classical Pilates, one to one</h1>
+                <p class="max-w-[34rem] text-xl">Private sessions with {{ $studio['instructor'] }} in {{ $address['city'] }}, for dancers, athletes, people recovering from injury, and anyone who wants to move better.</p>
+                <a class="btn" href="#book">Request a session</a>
+            </div>
+            <div class="arch aspect-[4/5.4] min-w-0">
+                <img class="photo object-[50%_60%]" src="{{ Vite::asset('resources/images/hero-inversion.webp') }}" width="1200" height="1680" fetchpriority="high"
+                    alt="Sofya in a vertical inversion over the ladder barrel in a mint-walled studio">
+            </div>
+        </section>
+    </div>
+
+    <main>
+        <section id="about" class="band">
+            <div class="wrap">
+                <div class="grid items-center gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[0.8fr_1.2fr]">
+                    <div class="arch aspect-[4/5] min-w-0">
+                        <img class="photo object-[70%_20%]" src="{{ Vite::asset('resources/images/portrait.webp') }}" width="1200" height="1680" loading="lazy"
+                            alt="Portrait of Sofya Ershova in the studio">
+                    </div>
+                    <div class="grid min-w-0 gap-5">
+                        <h2>From the stage to the studio</h2>
+                        <p class="max-w-[38rem]">Sofya trained in dance in Vladivostok and found Pilates while dancing professionally in New York City. For over a decade she worked there with ballet dancers and rhythmic gymnasts.</p>
+                        <p class="max-w-[38rem]">In Los Angeles she turned to post-rehabilitation work: chronic pain, nerve damage, joint conditions, muscle atrophy.</p>
+                        <p class="max-w-[38rem] text-soft">Certified by Romana Pilates International, with further training in Pilates for dancers (BASI) and prenatal and postpartum Pilates.</p>
+                    </div>
+                </div>
+                <ol class="lineage" aria-label="Teaching lineage">
+                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">Joseph Pilates</b><span class="text-[0.95rem] text-soft">Created the method</span></li>
+                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">Romana Kryzanowska</b><span class="text-[0.95rem] text-soft">His leading disciple</span></li>
+                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">Trish Garland</b><span class="text-[0.95rem] text-soft">Master Instructor, chosen by Romana</span></li>
+                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">{{ $studio['instructor'] }}</b><span class="text-[0.95rem] text-soft">Continues her studies with Trish</span></li>
+                </ol>
+            </div>
+        </section>
+
+        @if ($services->isNotEmpty())
+            <section id="sessions" class="band bg-wall">
+                <div class="wrap">
+                    <h2>Sessions</h2>
+                    <div class="mt-10 grid items-start gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[1.25fr_0.75fr]">
+                        <ul class="min-w-0">
+                            @foreach ($services as $service)
+                                <li id="{{ $service->slug }}" class="grid gap-x-8 gap-y-2 border-t border-line py-6 last:border-b sm:grid-cols-[14rem_minmax(0,1fr)]">
+                                    <div>
+                                        <h3>{{ $service->name }}</h3>
+                                        @if ($service->price_cents !== null || $sharedDuration === null)
+                                            <p class="mt-1 text-soft">
+                                                @if ($service->price_cents !== null)
+                                                    <span data-price>{{ Number::currency($service->price_cents / 100, 'USD') }}</span>
+                                                @endif
+                                                @if ($service->price_cents !== null && $sharedDuration === null)
+                                                    ·
+                                                @endif
+                                                @if ($sharedDuration === null)
+                                                    {{ $service->duration_minutes }} min
+                                                @endif
+                                            </p>
+                                        @endif
+                                    </div>
+                                    <p class="min-w-0">{{ $service->description }}</p>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <div class="arch hidden aspect-[3/4.2] min-w-0 md:block">
+                            <img class="photo" src="{{ Vite::asset('resources/images/barrel-arch.webp') }}" width="1200" height="1680" loading="lazy"
+                                alt="Sofya arching back over the ladder barrel">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @endif
+
+        @if ($testimonials->isNotEmpty())
+            <section id="clients" class="band">
+                <div class="wrap">
+                    <h2>What clients say</h2>
+                    <div class="mt-10 grid gap-[clamp(1.5rem,4vw,3.5rem)] md:grid-cols-3">
+                        @foreach ($testimonials as $testimonial)
+                            <figure class="grid min-w-0 content-between gap-4">
+                                <blockquote class="font-display text-[1.55rem] leading-snug font-light">“{{ $testimonial->quote }}”</blockquote>
+                                <figcaption class="text-soft">{{ $testimonial->author_name }}@if ($testimonial->author_role), {{ $testimonial->author_role }}@endif</figcaption>
+                            </figure>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endif
+
+        <section id="book" class="band bg-maple">
+            <div class="wrap">
+                <h2>Request a session</h2>
+                <dl class="mt-8 grid gap-x-12 gap-y-5 sm:grid-cols-2">
+                    <div class="min-w-0">
+                        <dt class="text-[0.95rem] font-semibold">Email</dt>
+                        <dd class="[overflow-wrap:anywhere]"><a href="mailto:{{ $studio['email'] }}">{{ $studio['email'] }}</a></dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt class="text-[0.95rem] font-semibold">Text, iMessage or call</dt>
+                        <dd>
+                            <a href="sms:{{ $studio['phone_e164'] }}">{{ $studio['phone'] }}</a>
+                            <a href="tel:{{ $studio['phone_e164'] }}" class="ml-3 text-[0.95rem]">Call</a>
+                        </dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt class="text-[0.95rem] font-semibold">Studio</dt>
+                        <dd>{{ $address['street'] }}, {{ $address['city'] }}, {{ $address['region'] }} {{ $address['postal_code'] }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt class="text-[0.95rem] font-semibold">Good to know</dt>
+                        <dd>@if ($sharedDuration !== null){{ $sharedDuration }}-minute sessions. @endif Please cancel at least 24 hours ahead. Venmo, Zelle, check, or cash. All sales are final.</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+    </main>
+
+    <footer class="wrap flex flex-wrap justify-between gap-x-8 gap-y-3 py-8 text-[0.95rem]">
+        <span>{{ $studio['name'] }}, {{ $address['city'] }}</span>
+        <a href="{{ $studio['instagram'] }}">Instagram</a>
+    </footer>
+</x-layouts.site>

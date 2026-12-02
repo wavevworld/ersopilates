@@ -28,23 +28,23 @@ class ServiceSeeder extends Seeder
         return [
             [
                 'slug' => 'private',
-                'name' => 'Private Pilates Session',
-                'description' => "Whether you have practiced Pilates for a long time or are just starting out, I'll create a personalized program designed for your body's needs. It will help build your stamina and strength, enhance your stability, and improve your mobility.",
+                'name' => 'Private',
+                'description' => 'A program designed for your body, whether you are new to Pilates or have practiced for years. Builds stamina, strength, stability, and mobility.',
             ],
             [
                 'slug' => 'duet',
-                'name' => 'Duet Session',
-                'description' => 'A tailored session for two individuals. Great for couples, friends, or family!',
+                'name' => 'Duet',
+                'description' => 'A tailored session for two. Great for couples, friends, or family.',
             ],
             [
                 'slug' => 'pre-post-natal',
-                'name' => 'Pre & Post Natal Pilates',
-                'description' => "Pilates, with its focus on breathwork, balance, and alignment, is an excellent choice for prenatal fitness. It can be a wonderful complement to a healthy pregnancy, helping to prevent or manage common issues like diastasis recti, pelvic floor dysfunction, and back pain. After a thorough assessment, I'll create a personalized program with modifications that support your changing body and keep you feeling your best throughout this special time.",
+                'name' => 'Pre & Post Natal',
+                'description' => 'Starts with a thorough assessment, then modifications that support your changing body through pregnancy and after.',
             ],
             [
                 'slug' => 'in-home',
-                'name' => 'In-Home Private Lessons',
-                'description' => 'Book a private Pilates session in the comfort of your home. Whether you have an equipped Pilates studio or just a mat, I will work with your space, on your time.',
+                'name' => 'In-Home',
+                'description' => 'Sofya comes to you. A fully equipped studio or just a mat, she works with your space.',
             ],
         ];
     }

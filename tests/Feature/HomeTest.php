@@ -1,0 +1,124 @@
+<?php
+
+use App\Models\Service;
+use App\Models\Testimonial;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+use function Pest\Laravel\get;
+use function Pest\Laravel\withoutVite;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    withoutVite();
+});
+
+it('renders the landing page', function () {
+    get('/')
+        ->assertOk()
+        ->assertSee('Classical Pilates, one to one')
+        ->assertSee('<title>ErSo Pilates | Classical Pilates in Hermosa Beach</title>', escape: false);
+});
+
+it('lists published services in their order and hides the rest', function () {
+    Service::factory()->published()->create(['name' => 'Second', 'sort_order' => 2]);
+    Service::factory()->published()->create(['name' => 'First', 'sort_order' => 1]);
+    Service::factory()->create(['name' => 'Hidden draft']);
+
+    get('/')
+        ->assertSeeInOrder(['First', 'Second'])
+        ->assertDontSee('Hidden draft');
+});
+
+it('shows a price only when one is set', function () {
+    Service::factory()->published()->create(['name' => 'Duet', 'price_cents' => 12050]);
+    Service::factory()->published()->create(['name' => 'Private', 'price_cents' => null]);
+
+    $html = get('/')->assertSee('$120.50')->getContent();
+
+    expect(substr_count((string) $html, 'data-price'))->toBe(1);
+});
+
+it('states a shared session length once', function () {
+    Service::factory()->published()->count(2)->create(['duration_minutes' => 55]);
+
+    get('/')
+        ->assertSee('55-minute sessions.')
+        ->assertDontSee('55 min<', escape: false);
+});
+
+it('shows each length when sessions differ', function () {
+    Service::factory()->published()->create(['duration_minutes' => 55]);
+    Service::factory()->published()->create(['duration_minutes' => 90]);
+
+    get('/')
+        ->assertSee('55 min')
+        ->assertSee('90 min')
+        ->assertDontSee('-minute sessions.')
+        ->assertDontSee('data-price', escape: false);
+});
+
+it('omits the sessions section when nothing is published', function () {
+    Service::factory()->create();
+
+    get('/')
+        ->assertOk()
+        ->assertDontSee('id="sessions"', escape: false)
+        ->assertDontSee('href="#sessions"', escape: false);
+});
+
+it('shows published testimonials with an optional role', function () {
+    Testimonial::factory()->published()->create(['author_name' => 'Jaylen B.', 'author_role' => 'former collegiate athlete']);
+    Testimonial::factory()->published()->create(['author_name' => 'Miguel S.', 'author_role' => null]);
+    Testimonial::factory()->create(['author_name' => 'Unpublished Person']);
+
+    get('/')
+        ->assertSee('Jaylen B., former collegiate athlete')
+        ->assertSee('Miguel S.')
+        ->assertDontSee('Miguel S.,')
+        ->assertDontSee('Unpublished Person');
+});
+
+it('omits the clients section without published testimonials', function () {
+    Testimonial::factory()->create();
+
+    get('/')
+        ->assertDontSee('id="clients"', escape: false)
+        ->assertDontSee('href="#clients"', escape: false);
+});
+
+it('shows contact details from the studio config', function () {
+    config([
+        'studio.email' => 'hello@example.com',
+        'studio.phone' => '(555) 010-0000',
+        'studio.phone_e164' => '+15550100000',
+    ]);
+
+    get('/')
+        ->assertSee('mailto:hello@example.com', escape: false)
+        ->assertSee('sms:+15550100000', escape: false)
+        ->assertSee('tel:+15550100000', escape: false)
+        ->assertSee('(555) 010-0000');
+});
+
+it('publishes valid local business structured data', function () {
+    $html = (string) get('/')->getContent();
+
+    preg_match('#<script type="application/ld\+json">(.+?)</script>#s', $html, $matches);
+    $data = json_decode($matches[1] ?? '', true, flags: JSON_THROW_ON_ERROR);
+
+    expect($data)
+        ->toHaveKey('@type', 'HealthClub')
+        ->toHaveKey('name', 'ErSo Pilates')
+        ->toHaveKey('telephone', '+13476799421')
+        ->toHaveKey('address.streetAddress', '3205 Manhattan Ave')
+        ->toHaveKey('address.postalCode', '90254');
+});
+
+it('escapes admin-entered text', function () {
+    Testimonial::factory()->published()->create(['quote' => '<script>alert(1)</script>']);
+
+    get('/')
+        ->assertDontSee('<script>alert(1)</script>', escape: false)
+        ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', escape: false);
+});
