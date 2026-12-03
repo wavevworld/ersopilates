@@ -183,3 +183,8 @@ it('keeps the request when its session is deleted', function () {
 
     expect($request->refresh()->service_id)->toBeNull();
 });
+
+it('names the session field the way the form does', function () {
+    post('/session-requests', sessionRequestPayload(['service_id' => 999]))
+        ->assertSessionHasErrors(['service_id' => 'The selected session is invalid.']);
+});

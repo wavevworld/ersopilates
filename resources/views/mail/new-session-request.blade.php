@@ -10,7 +10,10 @@
 
 @if ($sessionRequest->message)
 <x-mail::panel>
-{{ $sessionRequest->message }}
+{{-- Each line is echoed (and escaped) on its own, so the client's line breaks survive Markdown. --}}
+@foreach (preg_split('/\R/', $sessionRequest->message) ?: [] as $line)
+{{ $line }}<br>
+@endforeach
 </x-mail::panel>
 @endif
 

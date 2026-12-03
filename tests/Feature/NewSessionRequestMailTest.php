@@ -5,6 +5,7 @@ use App\Models\Service;
 use App\Models\SessionRequest;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\SendQueuedMailable;
 
 uses(RefreshDatabase::class);
 
@@ -59,4 +60,18 @@ it('does not turn Markdown the client typed into links or images', function () {
     $mail->assertDontSeeInHtml('href="https://evil.example', escape: false)
         ->assertDontSeeInHtml('src="https://evil.example', escape: false)
         ->assertSeeInHtml('[Pay deposit](https://evil.example/pay)', escape: false);
+});
+
+it('keeps the line breaks the client typed', function () {
+    $mail = new NewSessionRequest(SessionRequest::factory()->create([
+        'message' => "Lower back pain\nFree on weekday mornings",
+    ]));
+
+    $mail->assertSeeInOrderInHtml(['Lower back pain', '<br>', 'Free on weekday mornings'], escape: false);
+});
+
+it('is dropped from the queue when the request no longer exists', function () {
+    $job = new SendQueuedMailable(new NewSessionRequest(SessionRequest::factory()->create()));
+
+    expect($job->deleteWhenMissingModels)->toBeTrue();
 });

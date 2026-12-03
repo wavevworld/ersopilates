@@ -10,8 +10,11 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
 use Illuminate\Queue\SerializesModels;
 
+// The request may be deleted as spam or pruned before the queue sends this; then there is nothing to send.
+#[DeleteWhenMissingModels]
 class NewSessionRequest extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;

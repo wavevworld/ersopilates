@@ -45,6 +45,18 @@ class StoreSessionRequestRequest extends FormRequest
     }
 
     /**
+     * Names visitors see in error messages, matching the form labels.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'service_id' => 'session',
+        ];
+    }
+
+    /**
      * A person who was too fast or too slow is asked to send again, never dropped silently.
      *
      * @return array<int, callable(Validator): void>
