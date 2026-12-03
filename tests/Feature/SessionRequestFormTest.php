@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 
 use function Pest\Laravel\from;
 use function Pest\Laravel\get;
@@ -187,4 +188,31 @@ it('keeps the request when its session is deleted', function () {
 it('names the session field the way the form does', function () {
     post('/session-requests', sessionRequestPayload(['service_id' => 999]))
         ->assertSessionHasErrors(['service_id' => 'The selected session is invalid.']);
+});
+
+it('counts a request before storing it, so parallel requests cannot slip past the limit', function () {
+    $attemptsWhileStoring = null;
+    SessionRequest::creating(function () use (&$attemptsWhileStoring): void {
+        $attemptsWhileStoring = RateLimiter::attempts('session-requests:127.0.0.1');
+    });
+
+    post('/session-requests', sessionRequestPayload())->assertSessionHasNoErrors();
+
+    expect($attemptsWhileStoring)->toBe(1);
+});
+
+it('does not keep the request when queueing the mail fails', function () {
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('Queue is down'));
+
+    post('/session-requests', sessionRequestPayload())->assertServerError();
+
+    expect(SessionRequest::query()->count())->toBe(0);
+});
+
+it('throttles any traffic to the form endpoint', function () {
+    foreach (range(1, 30) as $attempt) {
+        post('/session-requests', sessionRequestPayload(['email' => 'jane@']));
+    }
+
+    post('/session-requests', sessionRequestPayload(['email' => 'jane@']))->assertTooManyRequests();
 });
