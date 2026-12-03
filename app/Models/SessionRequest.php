@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -15,6 +16,11 @@ class SessionRequest extends Model
 {
     /** @use HasFactory<SessionRequestFactory> */
     use HasFactory;
+
+    use MassPrunable;
+
+    /** Requests hold personal (often health-related) details, so keep them only this long. */
+    public const RETENTION_DAYS = 180;
 
     /**
      * @return BelongsTo<Service, $this>
@@ -27,6 +33,14 @@ class SessionRequest extends Model
     public function markHandled(): void
     {
         $this->forceFill(['handled_at' => now()])->save();
+    }
+
+    /**
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        return self::query()->where('created_at', '<', now()->subDays(self::RETENTION_DAYS));
     }
 
     /**
