@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\SessionRequestController;
+use App\Http\Requests\StoreSessionRequestRequest;
 use App\Mail\NewSessionRequest;
 use App\Models\Service;
 use App\Models\SessionRequest;
@@ -7,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 
 use function Pest\Laravel\from;
 use function Pest\Laravel\get;
@@ -101,19 +104,86 @@ it('silently drops bot submissions', function (array $overrides) {
     Mail::assertNothingQueued();
 })->with([
     'honeypot filled' => [['website' => 'https://spam.example']],
-    'sent too fast' => [fn () => ['rendered_at' => Crypt::encryptString((string) now()->getTimestamp())]],
+    'honeypot filled and sent too fast' => [fn () => ['website' => 'x', 'rendered_at' => Crypt::encryptString((string) now()->subSeconds(2)->getTimestamp())]],
+    'sent instantly' => [fn () => ['rendered_at' => Crypt::encryptString((string) now()->getTimestamp())]],
     'forged timestamp' => [['rendered_at' => '1700000000']],
     'missing timestamp' => [['rendered_at' => null]],
+    'timestamp as an array' => [['rendered_at' => ['1700000000']]],
 ]);
 
-it('limits requests per IP address', function () {
-    foreach (range(1, 5) as $attempt) {
-        post('/session-requests', sessionRequestPayload())->assertRedirect();
+it('asks a person who was too quick to send again', function () {
+    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->subSeconds(2)->getTimestamp())]))
+        ->assertRedirect(route('home').'#book')
+        ->assertSessionHasErrors('too_fast')
+        ->assertSessionMissing('session_request_sent');
+
+    expect(SessionRequest::query()->count())->toBe(0);
+});
+
+it('shows the too-quick message on the form', function () {
+    // No session assertions on the POST here: they restart the test session and drop its flash data.
+    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->subSeconds(2)->getTimestamp())]));
+
+    get('/')->assertSee('That was quick. Please check your details and send again.');
+});
+
+it('asks to send again when the page was open too long', function () {
+    $age = StoreSessionRequestRequest::maxFormAgeSeconds() + 1;
+
+    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->subSeconds($age)->getTimestamp())]))
+        ->assertSessionHasErrors('form_expired');
+
+    expect(SessionRequest::query()->count())->toBe(0);
+});
+
+it('lets the form live as long as the session', function () {
+    Config::set('session.lifetime', 480);
+
+    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->subHours(3)->getTimestamp())]))
+        ->assertSessionHasNoErrors();
+
+    expect(SessionRequest::query()->count())->toBe(1);
+});
+
+it('keeps the original form token after a validation error', function () {
+    $token = Crypt::encryptString((string) now()->subSeconds(10)->getTimestamp());
+
+    post('/session-requests', sessionRequestPayload(['email' => 'jane@', 'rendered_at' => $token]));
+
+    get('/')->assertSee('value="'.$token.'"', escape: false);
+});
+
+it('issues a fresh form token once the old one expired', function () {
+    $token = Crypt::encryptString((string) now()->subDay()->getTimestamp());
+
+    post('/session-requests', sessionRequestPayload(['rendered_at' => $token]));
+
+    get('/')->assertDontSee($token, escape: false)
+        ->assertSee('This page was open for a long time.');
+});
+
+it('limits accepted requests per IP address and keeps what was typed', function () {
+    foreach (range(1, SessionRequestController::MAX_PER_HOUR) as $attempt) {
+        post('/session-requests', sessionRequestPayload())->assertSessionHasNoErrors();
     }
 
-    post('/session-requests', sessionRequestPayload())->assertTooManyRequests();
+    post('/session-requests', sessionRequestPayload())
+        ->assertRedirect(route('home').'#book')
+        ->assertSessionHasErrors('rate_limited')
+        ->assertSessionHasInput('message', 'Lower back pain, free on weekday mornings.');
 
-    expect(SessionRequest::query()->count())->toBe(5);
+    expect(SessionRequest::query()->count())->toBe(SessionRequestController::MAX_PER_HOUR);
+    Mail::assertQueuedCount(SessionRequestController::MAX_PER_HOUR);
+});
+
+it('does not count rejected input toward the limit', function () {
+    foreach (range(1, SessionRequestController::MAX_PER_HOUR) as $attempt) {
+        post('/session-requests', sessionRequestPayload(['email' => 'jane@']))->assertSessionHasErrors('email');
+    }
+
+    post('/session-requests', sessionRequestPayload())->assertSessionHasNoErrors();
+
+    expect(SessionRequest::query()->count())->toBe(1);
 });
 
 it('keeps the request when its session is deleted', function () {
@@ -123,4 +193,36 @@ it('keeps the request when its session is deleted', function () {
     $service->delete();
 
     expect($request->refresh()->service_id)->toBeNull();
+});
+
+it('names the session field the way the form does', function () {
+    post('/session-requests', sessionRequestPayload(['service_id' => 999]))
+        ->assertSessionHasErrors(['service_id' => 'The selected session is invalid.']);
+});
+
+it('counts a request before storing it, so parallel requests cannot slip past the limit', function () {
+    $attemptsWhileStoring = null;
+    SessionRequest::creating(function () use (&$attemptsWhileStoring): void {
+        $attemptsWhileStoring = RateLimiter::attempts('session-requests:127.0.0.1');
+    });
+
+    post('/session-requests', sessionRequestPayload())->assertSessionHasNoErrors();
+
+    expect($attemptsWhileStoring)->toBe(1);
+});
+
+it('does not keep the request when queueing the mail fails', function () {
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('Queue is down'));
+
+    post('/session-requests', sessionRequestPayload())->assertServerError();
+
+    expect(SessionRequest::query()->count())->toBe(0);
+});
+
+it('throttles any traffic to the form endpoint', function () {
+    foreach (range(1, 30) as $attempt) {
+        post('/session-requests', sessionRequestPayload(['email' => 'jane@']));
+    }
+
+    post('/session-requests', sessionRequestPayload(['email' => 'jane@']))->assertTooManyRequests();
 });
