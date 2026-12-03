@@ -118,9 +118,10 @@
         @endif
 
         <section id="book" class="band bg-maple">
-            <div class="wrap">
+            <div class="wrap grid gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[0.85fr_1.15fr]">
+                <div class="min-w-0">
                 <h2>Request a session</h2>
-                <dl class="mt-8 grid gap-x-12 gap-y-5 sm:grid-cols-2">
+                <dl class="mt-8 grid gap-y-5">
                     <div class="min-w-0">
                         <dt class="text-[0.95rem] font-semibold">Email</dt>
                         <dd class="[overflow-wrap:anywhere]"><a href="mailto:{{ $studio['email'] }}">{{ $studio['email'] }}</a></dd>
@@ -141,6 +142,51 @@
                         <dd>@if ($sharedDuration !== null){{ $sharedDuration }}-minute sessions. @endif Please cancel at least 24 hours ahead. Venmo, Zelle, check, or cash. All sales are final.</dd>
                     </div>
                 </dl>
+                </div>
+
+                <form method="POST" action="{{ route('session-requests.store') }}" class="grid min-w-0 content-start gap-[1.1rem] sm:grid-cols-2" novalidate>
+                    @csrf
+                    <input type="hidden" name="rendered_at" value="{{ Crypt::encryptString((string) now()->getTimestamp()) }}">
+                    <div class="absolute -left-[9999px]" aria-hidden="true">
+                        <label for="f-website">Leave this field empty</label>
+                        <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    @if (session('session_request_sent'))
+                        <p class="rounded-md bg-floor p-4 font-medium sm:col-span-2" role="status">Thank you. Sofya will get back to you soon, usually within a day.</p>
+                    @endif
+
+                    @foreach ([['name', 'Name', 'text', 'name', true], ['email', 'Email', 'email', 'email', true], ['phone', 'Phone (optional)', 'tel', 'tel', false]] as [$field, $label, $type, $autocomplete, $required])
+                        <div class="grid min-w-0 gap-1.5 {{ $field === 'phone' ? 'sm:col-span-2' : '' }}">
+                            <label for="f-{{ $field }}" class="text-[0.95rem] font-semibold">{{ $label }}</label>
+                            <input id="f-{{ $field }}" name="{{ $field }}" type="{{ $type }}" autocomplete="{{ $autocomplete }}" value="{{ old($field) }}" @required($required)
+                                @error($field) aria-invalid="true" aria-describedby="f-{{ $field }}-error" @enderror
+                                class="w-full rounded-md border border-ink bg-floor px-3.5 py-3">
+                            @error($field)<p id="f-{{ $field }}-error" class="text-[0.95rem] font-medium">{{ $message }}</p>@enderror
+                        </div>
+                    @endforeach
+
+                    <div class="grid min-w-0 gap-1.5 sm:col-span-2">
+                        <label for="f-service" class="text-[0.95rem] font-semibold">Session</label>
+                        <select id="f-service" name="service_id" class="w-full rounded-md border border-ink bg-floor px-3.5 py-3"
+                            @error('service_id') aria-invalid="true" aria-describedby="f-service-error" @enderror>
+                            <option value="">Not sure yet</option>
+                            @foreach ($services as $service)
+                                <option value="{{ $service->id }}" @selected((string) old('service_id') === (string) $service->id)>{{ $service->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('service_id')<p id="f-service-error" class="text-[0.95rem] font-medium">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="grid min-w-0 gap-1.5 sm:col-span-2">
+                        <label for="f-message" class="text-[0.95rem] font-semibold">Your goals, and when you are free</label>
+                        <textarea id="f-message" name="message" rows="5" class="w-full resize-y rounded-md border border-ink bg-floor px-3.5 py-3"
+                            @error('message') aria-invalid="true" aria-describedby="f-message-error" @enderror>{{ old('message') }}</textarea>
+                        @error('message')<p id="f-message-error" class="text-[0.95rem] font-medium">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="sm:col-span-2"><button type="submit" class="btn cursor-pointer">Send request</button></div>
+                </form>
             </div>
         </section>
     </main>
