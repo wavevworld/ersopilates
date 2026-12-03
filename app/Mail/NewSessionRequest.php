@@ -32,7 +32,8 @@ class NewSessionRequest extends Mailable implements ShouldQueue
     public function content(): Content
     {
         return new Content(
-            markdown: 'mail.new-session-request',
+            view: 'mail.new-session-request',
+            text: 'mail.new-session-request-text',
             with: [
                 'adminUrl' => SessionRequestResource::getUrl('index'),
             ],

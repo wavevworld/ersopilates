@@ -44,22 +44,45 @@ it('escapes what the client typed', function () {
         'message' => '<a href="https://evil.example">click</a>',
     ]));
 
-    // The CSS inliner adds style attributes to real tags, so match their closing part.
-    $mail->assertDontSeeInHtml('Jane</b>', escape: false)
-        ->assertDontSeeInHtml('click</a>', escape: false)
+    $mail->assertDontSeeInHtml('<b>Jane</b>', escape: false)
+        ->assertDontSeeInHtml('<a href="https://evil.example">', escape: false)
         ->assertSeeInHtml('&lt;b&gt;Jane&lt;/b&gt;', escape: false)
-        ->assertSeeInHtml('&lt;a href="https://evil.example"&gt;click&lt;/a&gt;', escape: false);
+        ->assertSeeInHtml('&lt;a href=&quot;https://evil.example&quot;&gt;click&lt;/a&gt;', escape: false);
 });
 
-it('does not turn Markdown the client typed into links or images', function () {
+it('does not turn Markdown the client typed into markup', function () {
     $mail = new NewSessionRequest(SessionRequest::factory()->create([
         'name' => '[Jane](https://evil.example/name)',
-        'message' => '[Pay deposit](https://evil.example/pay) ![](https://evil.example/pixel.png)',
+        'message' => "# Urgent\n- one\n```\n    indented\n[Pay deposit](https://evil.example/pay) ![](https://evil.example/pixel.png)",
     ]));
 
     $mail->assertDontSeeInHtml('href="https://evil.example', escape: false)
         ->assertDontSeeInHtml('src="https://evil.example', escape: false)
+        ->assertDontSeeInHtml('<h1>Urgent', escape: false)
+        ->assertDontSeeInHtml('<li>', escape: false)
+        ->assertDontSeeInHtml('<code>', escape: false)
+        ->assertSeeInHtml('# Urgent<br>', escape: false)
         ->assertSeeInHtml('[Pay deposit](https://evil.example/pay)', escape: false);
+});
+
+it('renders any language the client writes in', function () {
+    $mail = new NewSessionRequest(SessionRequest::factory()->create([
+        'message' => "Ångström しゅう\nline two",
+    ]));
+
+    $mail->assertSeeInHtml('Ångström しゅう<br>', escape: false)
+        ->assertSeeInText('Ångström しゅう');
+});
+
+it('has a plain-text part without markup', function () {
+    $mail = new NewSessionRequest(SessionRequest::factory()->create([
+        'name' => 'Jane & Co',
+        'message' => "Lower back pain\nFree on weekday mornings",
+    ]));
+
+    $mail->assertSeeInText("Lower back pain\nFree on weekday mornings")
+        ->assertSeeInText('Name: Jane & Co')
+        ->assertDontSeeInText('<br>');
 });
 
 it('keeps the line breaks the client typed', function () {
