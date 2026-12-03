@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\SessionRequestController;
+use App\Http\Requests\StoreSessionRequestRequest;
 use App\Mail\NewSessionRequest;
 use App\Models\Service;
 use App\Models\SessionRequest;
@@ -101,19 +103,76 @@ it('silently drops bot submissions', function (array $overrides) {
     Mail::assertNothingQueued();
 })->with([
     'honeypot filled' => [['website' => 'https://spam.example']],
-    'sent too fast' => [fn () => ['rendered_at' => Crypt::encryptString((string) now()->getTimestamp())]],
+    'honeypot filled and sent too fast' => [fn () => ['website' => 'x', 'rendered_at' => Crypt::encryptString((string) now()->getTimestamp())]],
     'forged timestamp' => [['rendered_at' => '1700000000']],
     'missing timestamp' => [['rendered_at' => null]],
+    'timestamp as an array' => [['rendered_at' => ['1700000000']]],
 ]);
 
-it('limits requests per IP address', function () {
-    foreach (range(1, 5) as $attempt) {
-        post('/session-requests', sessionRequestPayload())->assertRedirect();
+it('asks a person who was too quick to send again', function () {
+    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->getTimestamp())]))
+        ->assertRedirect(route('home').'#book')
+        ->assertSessionHasErrors('too_fast')
+        ->assertSessionMissing('session_request_sent');
+
+    expect(SessionRequest::query()->count())->toBe(0);
+});
+
+it('shows the too-quick message on the form', function () {
+    // No session assertions on the POST here: they restart the test session and drop its flash data.
+    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->getTimestamp())]));
+
+    get('/')->assertSee('That was quick. Please check your details and send again.');
+});
+
+it('asks to send again when the page was open too long', function () {
+    $age = StoreSessionRequestRequest::MAX_FORM_AGE_SECONDS + 1;
+
+    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->subSeconds($age)->getTimestamp())]))
+        ->assertSessionHasErrors('form_expired');
+
+    expect(SessionRequest::query()->count())->toBe(0);
+});
+
+it('keeps the original form token after a validation error', function () {
+    $token = Crypt::encryptString((string) now()->getTimestamp());
+
+    post('/session-requests', sessionRequestPayload(['email' => 'jane@', 'rendered_at' => $token]));
+
+    get('/')->assertSee('value="'.$token.'"', escape: false);
+});
+
+it('issues a fresh form token once the old one expired', function () {
+    $token = Crypt::encryptString((string) now()->subDay()->getTimestamp());
+
+    post('/session-requests', sessionRequestPayload(['rendered_at' => $token]));
+
+    get('/')->assertDontSee($token, escape: false)
+        ->assertSee('This page was open for a long time.');
+});
+
+it('limits accepted requests per IP address and keeps what was typed', function () {
+    foreach (range(1, SessionRequestController::MAX_PER_HOUR) as $attempt) {
+        post('/session-requests', sessionRequestPayload())->assertSessionHasNoErrors();
     }
 
-    post('/session-requests', sessionRequestPayload())->assertTooManyRequests();
+    post('/session-requests', sessionRequestPayload())
+        ->assertRedirect(route('home').'#book')
+        ->assertSessionHasErrors('rate_limited')
+        ->assertSessionHasInput('message', 'Lower back pain, free on weekday mornings.');
 
-    expect(SessionRequest::query()->count())->toBe(5);
+    expect(SessionRequest::query()->count())->toBe(SessionRequestController::MAX_PER_HOUR);
+    Mail::assertQueuedCount(SessionRequestController::MAX_PER_HOUR);
+});
+
+it('does not count rejected input toward the limit', function () {
+    foreach (range(1, SessionRequestController::MAX_PER_HOUR) as $attempt) {
+        post('/session-requests', sessionRequestPayload(['email' => 'jane@']))->assertSessionHasErrors('email');
+    }
+
+    post('/session-requests', sessionRequestPayload())->assertSessionHasNoErrors();
+
+    expect(SessionRequest::query()->count())->toBe(1);
 });
 
 it('keeps the request when its session is deleted', function () {

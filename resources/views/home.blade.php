@@ -146,7 +146,9 @@
 
                 <form method="POST" action="{{ route('session-requests.store') }}" class="grid min-w-0 content-start gap-[1.1rem] sm:grid-cols-2" novalidate>
                     @csrf
-                    <input type="hidden" name="rendered_at" value="{{ Crypt::encryptString((string) now()->getTimestamp()) }}">
+                    {{-- Keep the original token after a validation error, so a quick fix is not mistaken for a bot. --}}
+                    @php($previousToken = old('rendered_at'))
+                    <input type="hidden" name="rendered_at" value="{{ is_string($previousToken) && ! $errors->has('form_expired') ? $previousToken : Crypt::encryptString((string) now()->getTimestamp()) }}">
                     <div class="absolute -left-[9999px]" aria-hidden="true">
                         <label for="f-website">Leave this field empty</label>
                         <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
@@ -184,6 +186,10 @@
                             @error('message') aria-invalid="true" aria-describedby="f-message-error" @enderror>{{ old('message') }}</textarea>
                         @error('message')<p id="f-message-error" class="text-[0.95rem] font-medium">{{ $message }}</p>@enderror
                     </div>
+
+                    @foreach (['too_fast', 'form_expired', 'rate_limited'] as $formError)
+                        @error($formError)<p class="font-medium sm:col-span-2" role="alert">{{ $message }}</p>@enderror
+                    @endforeach
 
                     <div class="sm:col-span-2"><button type="submit" class="btn cursor-pointer">Send request</button></div>
                 </form>
