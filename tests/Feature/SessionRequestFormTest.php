@@ -146,7 +146,7 @@ it('lets the form live as long as the session', function () {
 });
 
 it('keeps the original form token after a validation error', function () {
-    $token = Crypt::encryptString((string) now()->getTimestamp());
+    $token = Crypt::encryptString((string) now()->subSeconds(10)->getTimestamp());
 
     post('/session-requests', sessionRequestPayload(['email' => 'jane@', 'rendered_at' => $token]));
 

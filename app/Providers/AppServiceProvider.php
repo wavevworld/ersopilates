@@ -20,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Escape Markdown syntax in echoed values, so text visitors type cannot become links or images in mail.
+        // Escape Markdown syntax in echoed values of any Markdown mail, such as framework or Filament notifications.
         Markdown::withSecuredEncoding();
     }
 }
