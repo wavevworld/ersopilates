@@ -104,14 +104,15 @@ it('silently drops bot submissions', function (array $overrides) {
     Mail::assertNothingQueued();
 })->with([
     'honeypot filled' => [['website' => 'https://spam.example']],
-    'honeypot filled and sent too fast' => [fn () => ['website' => 'x', 'rendered_at' => Crypt::encryptString((string) now()->getTimestamp())]],
+    'honeypot filled and sent too fast' => [fn () => ['website' => 'x', 'rendered_at' => Crypt::encryptString((string) now()->subSeconds(2)->getTimestamp())]],
+    'sent instantly' => [fn () => ['rendered_at' => Crypt::encryptString((string) now()->getTimestamp())]],
     'forged timestamp' => [['rendered_at' => '1700000000']],
     'missing timestamp' => [['rendered_at' => null]],
     'timestamp as an array' => [['rendered_at' => ['1700000000']]],
 ]);
 
 it('asks a person who was too quick to send again', function () {
-    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->getTimestamp())]))
+    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->subSeconds(2)->getTimestamp())]))
         ->assertRedirect(route('home').'#book')
         ->assertSessionHasErrors('too_fast')
         ->assertSessionMissing('session_request_sent');
@@ -121,18 +122,27 @@ it('asks a person who was too quick to send again', function () {
 
 it('shows the too-quick message on the form', function () {
     // No session assertions on the POST here: they restart the test session and drop its flash data.
-    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->getTimestamp())]));
+    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->subSeconds(2)->getTimestamp())]));
 
     get('/')->assertSee('That was quick. Please check your details and send again.');
 });
 
 it('asks to send again when the page was open too long', function () {
-    $age = StoreSessionRequestRequest::MAX_FORM_AGE_SECONDS + 1;
+    $age = StoreSessionRequestRequest::maxFormAgeSeconds() + 1;
 
     post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->subSeconds($age)->getTimestamp())]))
         ->assertSessionHasErrors('form_expired');
 
     expect(SessionRequest::query()->count())->toBe(0);
+});
+
+it('lets the form live as long as the session', function () {
+    Config::set('session.lifetime', 480);
+
+    post('/session-requests', sessionRequestPayload(['rendered_at' => Crypt::encryptString((string) now()->subHours(3)->getTimestamp())]))
+        ->assertSessionHasNoErrors();
+
+    expect(SessionRequest::query()->count())->toBe(1);
 });
 
 it('keeps the original form token after a validation error', function () {

@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -12,15 +13,14 @@ use Illuminate\Validation\Validator;
 class StoreSessionRequestRequest extends FormRequest
 {
     /**
-     * A person needs at least this long to fill in the form.
+     * No person can send the form this fast, so such a submission is dropped like a bot's.
      */
-    public const int MIN_FILL_SECONDS = 3;
+    public const int BOT_FILL_SECONDS = 1;
 
     /**
-     * An older form token is not accepted, so a scraped token cannot be replayed for long.
-     * Matches the default session lifetime, after which the CSRF token expires anyway.
+     * A person needs at least this long to fill in the form; between the two limits they are asked to send again.
      */
-    public const int MAX_FORM_AGE_SECONDS = 2 * 60 * 60;
+    public const int MIN_FILL_SECONDS = 3;
 
     /**
      * Failed validation returns to the form, not to the top of the page.
@@ -67,13 +67,13 @@ class StoreSessionRequestRequest extends FormRequest
             function (Validator $validator): void {
                 $age = $this->formAge();
 
-                if ($age === null || $this->filled('website')) {
+                if ($this->looksAutomated() || $age === null) {
                     return;
                 }
 
                 if ($age < self::MIN_FILL_SECONDS) {
                     $validator->errors()->add('too_fast', 'That was quick. Please check your details and send again.');
-                } elseif ($age > self::MAX_FORM_AGE_SECONDS) {
+                } elseif ($age > self::maxFormAgeSeconds()) {
                     $validator->errors()->add('form_expired', 'This page was open for a long time. Please send your request again.');
                 }
             },
@@ -81,11 +81,23 @@ class StoreSessionRequestRequest extends FormRequest
     }
 
     /**
-     * Bots fill the hidden "website" field or send a missing or forged form token.
+     * Bots fill the hidden "website" field, send a missing or forged form token, or send instantly.
+     * They are dropped silently, so they learn nothing about which check caught them.
      */
     public function looksAutomated(): bool
     {
-        return $this->filled('website') || $this->formAge() === null;
+        $age = $this->formAge();
+
+        return $this->filled('website') || $age === null || $age < self::BOT_FILL_SECONDS;
+    }
+
+    /**
+     * An older form token is not accepted, so a scraped token cannot be replayed for long.
+     * It follows the session lifetime, after which the CSRF token expires anyway.
+     */
+    public static function maxFormAgeSeconds(): int
+    {
+        return Config::integer('session.lifetime') * 60;
     }
 
     /**
