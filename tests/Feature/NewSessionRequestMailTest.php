@@ -49,3 +49,14 @@ it('escapes what the client typed', function () {
         ->assertSeeInHtml('&lt;b&gt;Jane&lt;/b&gt;', escape: false)
         ->assertSeeInHtml('&lt;a href="https://evil.example"&gt;click&lt;/a&gt;', escape: false);
 });
+
+it('does not turn Markdown the client typed into links or images', function () {
+    $mail = new NewSessionRequest(SessionRequest::factory()->create([
+        'name' => '[Jane](https://evil.example/name)',
+        'message' => '[Pay deposit](https://evil.example/pay) ![](https://evil.example/pixel.png)',
+    ]));
+
+    $mail->assertDontSeeInHtml('href="https://evil.example', escape: false)
+        ->assertDontSeeInHtml('src="https://evil.example', escape: false)
+        ->assertSeeInHtml('[Pay deposit](https://evil.example/pay)', escape: false);
+});
