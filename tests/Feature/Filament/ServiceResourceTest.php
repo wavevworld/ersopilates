@@ -103,3 +103,46 @@ it('deletes a service', function () {
 
     expect(Service::query()->count())->toBe(0);
 });
+
+it('rejects a slug that is not lowercase words joined by dashes', function (string $slug) {
+    Livewire::test(ManageServices::class)
+        ->callAction(CreateAction::class, [
+            'name' => 'Duet',
+            'slug' => $slug,
+            'description' => 'Text',
+            'duration_minutes' => 55,
+        ])
+        ->assertHasFormErrors(['slug']);
+})->with(['uppercase' => 'Duet', 'underscore' => 'duet_session', 'leading dash' => '-duet', 'double dash' => 'duet--two']);
+
+it('fills the slug from the name until the slug is edited by hand', function () {
+    Livewire::test(ManageServices::class)
+        ->mountAction(CreateAction::class)
+        ->fillForm(['name' => 'Duet Session'])
+        ->assertSchemaStateSet(['slug' => 'duet-session'])
+        ->fillForm(['slug' => 'duet'])
+        ->fillForm(['name' => 'Duet for Two'])
+        ->assertSchemaStateSet(['slug' => 'duet']);
+});
+
+it('asks for a slug when the name has no latin letters', function () {
+    Livewire::test(ManageServices::class)
+        ->mountAction(CreateAction::class)
+        ->fillForm(['name' => '体験レッスン', 'description' => 'Text', 'duration_minutes' => 55])
+        ->assertSchemaStateSet(['slug' => ''])
+        ->callMountedAction()
+        ->assertHasFormErrors(['slug' => 'required']);
+});
+
+it('accepts prices up to 99999.99', function (string $input, bool $valid) {
+    $component = Livewire::test(ManageServices::class)
+        ->callAction(CreateAction::class, [
+            'name' => 'Duet',
+            'slug' => 'duet',
+            'description' => 'Text',
+            'price_cents' => $input,
+            'duration_minutes' => 55,
+        ]);
+
+    $valid ? $component->assertHasNoFormErrors() : $component->assertHasFormErrors(['price_cents']);
+})->with(['the maximum' => ['99999.99', true], 'above it' => ['100000', false]]);
