@@ -13,6 +13,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -37,15 +38,19 @@ class ServiceResource extends Resource
                     ->required()
                     ->maxLength(255)
                     ->live(onBlur: true)
-                    ->afterStateUpdated(function (Set $set, ?string $state, string $operation): void {
-                        if ($operation === 'create') {
+                    // Follow the name only while the slug was not edited by hand. A name without
+                    // Latin letters gives an empty slug, which then has to be typed in.
+                    ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state, string $operation): void {
+                        $slug = $get('slug');
+
+                        if ($operation === 'create' && (blank($slug) || $slug === Str::slug((string) $old))) {
                             $set('slug', Str::slug((string) $state));
                         }
                     }),
                 TextInput::make('slug')
-                    ->helperText('Used in links. Cannot be changed later.')
+                    ->helperText('Lowercase letters, numbers and dashes, for example private-session. Used in links, cannot be changed later.')
                     ->required()
-                    ->alphaDash()
+                    ->regex('/^[a-z0-9]+(-[a-z0-9]+)*$/')
                     ->maxLength(255)
                     ->unique()
                     ->disabledOn('edit'),
@@ -59,7 +64,7 @@ class ServiceResource extends Resource
                     ->prefix('$')
                     ->numeric()
                     ->minValue(0)
-                    ->maxValue(99999)
+                    ->maxValue(99999.99)
                     ->rule('decimal:0,2')
                     ->formatStateUsing(fn (?int $state): ?float => $state === null ? null : $state / 100)
                     ->dehydrateStateUsing(fn (mixed $state): ?int => is_numeric($state) ? (int) round((float) $state * 100) : null),

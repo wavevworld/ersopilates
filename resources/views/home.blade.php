@@ -71,7 +71,7 @@
                     <div class="mt-10 grid items-start gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[1.25fr_0.75fr]">
                         <ul class="min-w-0">
                             @foreach ($services as $service)
-                                <li id="{{ $service->slug }}" class="grid gap-x-8 gap-y-2 border-t border-line py-6 last:border-b sm:grid-cols-[14rem_minmax(0,1fr)]">
+                                <li id="session-{{ $service->slug }}" class="grid gap-x-8 gap-y-2 border-t border-line py-6 last:border-b sm:grid-cols-[14rem_minmax(0,1fr)]">
                                     <div>
                                         <h3>{{ $service->name }}</h3>
                                         @if ($service->price_cents !== null || $sharedDuration === null)

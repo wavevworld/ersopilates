@@ -8,10 +8,15 @@ use Illuminate\Database\Seeder;
 class ServiceSeeder extends Seeder
 {
     /**
-     * Existing services are left untouched, so edits made in the admin panel survive re-seeding.
+     * Seeds the starting services into an empty table only, so services edited or deleted
+     * in the admin panel never change or come back when the seeder runs again.
      */
     public function run(): void
     {
+        if (Service::query()->exists()) {
+            return;
+        }
+
         foreach ($this->services() as $index => $service) {
             Service::query()->firstOrCreate(
                 ['slug' => $service['slug']],

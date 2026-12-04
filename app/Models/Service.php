@@ -16,6 +16,19 @@ class Service extends Model
     use HasFactory;
 
     /**
+     * A new service without an explicit position goes to the end of the list.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (self $service): void {
+            if (! array_key_exists('sort_order', $service->getAttributes())) {
+                $max = self::query()->max('sort_order');
+                $service->sort_order = max(0, is_numeric($max) ? (int) $max : 0) + 1;
+            }
+        });
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

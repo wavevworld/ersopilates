@@ -27,3 +27,20 @@ it('keeps edits when seeded again', function () {
     expect($duet->description)->toBe('Edited')
         ->and($duet->is_published)->toBeFalse();
 });
+
+it('does nothing when services already exist', function () {
+    Service::factory()->create(['slug' => 'mat-class']);
+
+    seed(DatabaseSeeder::class);
+
+    expect(Service::query()->pluck('slug')->all())->toBe(['mat-class']);
+});
+
+it('does not bring back a deleted service', function () {
+    seed(DatabaseSeeder::class);
+    Service::query()->where('slug', 'duet')->delete();
+
+    seed(DatabaseSeeder::class);
+
+    expect(Service::query()->where('slug', 'duet')->exists())->toBeFalse();
+});

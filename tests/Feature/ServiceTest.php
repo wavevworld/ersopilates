@@ -27,3 +27,12 @@ it('orders services by sort order, then id', function () {
 
     expect(Service::query()->ordered()->pluck('id')->all())->toBe([$first->id, $second->id, $last->id]);
 });
+
+it('puts a new service at the end of the list', function () {
+    $first = Service::query()->create(['name' => 'A', 'slug' => 'a', 'description' => 'Text']);
+    Service::factory()->create(['sort_order' => 7]);
+    $last = Service::query()->create(['name' => 'B', 'slug' => 'b', 'description' => 'Text']);
+
+    expect($first->sort_order)->toBe(1)
+        ->and($last->sort_order)->toBe(8);
+});
