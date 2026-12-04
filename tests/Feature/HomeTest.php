@@ -44,7 +44,7 @@ it('states a shared session length once', function () {
 
     get('/')
         ->assertSee('55-minute sessions.')
-        ->assertDontSee('55 min<', escape: false);
+        ->assertDontSee('55 min');
 });
 
 it('shows each length when sessions differ', function () {
@@ -121,4 +121,21 @@ it('escapes admin-entered text', function () {
     get('/')
         ->assertDontSee('<script>alert(1)</script>', escape: false)
         ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', escape: false);
+});
+
+it('prefixes service anchors so they cannot clash with section ids', function () {
+    Service::factory()->published()->create(['slug' => 'book']);
+
+    get('/')
+        ->assertSee('id="session-book"', escape: false)
+        ->assertSee('id="book"', escape: false);
+});
+
+it('builds canonical links from the app url, not the request host', function () {
+    config(['app.url' => 'https://ersopilates.com']);
+
+    get('http://203.0.113.10/')
+        ->assertSee('<link rel="canonical" href="https://ersopilates.com/">', escape: false)
+        ->assertSee('<meta property="og:url" content="https://ersopilates.com/">', escape: false)
+        ->assertSee('"url":"https://ersopilates.com/"', escape: false);
 });

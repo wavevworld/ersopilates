@@ -1,5 +1,8 @@
 @props(['title', 'description', 'ogImage'])
 
+{{-- Built from APP_URL, not the request Host, so a visit by IP or through a proxy cannot change it. --}}
+@php($canonicalUrl = rtrim(Config::string('app.url'), '/').'/'.ltrim(request()->path(), '/'))
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -8,12 +11,12 @@
 
         <title>{{ $title }}</title>
         <meta name="description" content="{{ $description }}">
-        <link rel="canonical" href="{{ url()->current() }}">
+        <link rel="canonical" href="{{ $canonicalUrl }}">
 
         <meta property="og:type" content="website">
         <meta property="og:title" content="{{ $title }}">
         <meta property="og:description" content="{{ $description }}">
-        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:url" content="{{ $canonicalUrl }}">
         <meta property="og:image" content="{{ $ogImage }}">
 
         @fonts
