@@ -36,7 +36,6 @@ class HomeController extends Controller
             'name' => Config::string('studio.name'),
             'url' => rtrim(Config::string('app.url'), '/').'/',
             'email' => Config::string('studio.email'),
-            'telephone' => Config::string('studio.phone_e164'),
             'sameAs' => [Config::string('studio.instagram')],
             'address' => [
                 '@type' => 'PostalAddress',
