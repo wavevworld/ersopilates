@@ -49,10 +49,11 @@
                             alt="Portrait of Sofya Ershova in the studio">
                     </div>
                     <div class="grid min-w-0 gap-5">
-                        <h2>From the stage to the studio</h2>
-                        <p class="max-w-[38rem]">Sofya trained in dance in Vladivostok and found Pilates while dancing professionally in New York City. For over a decade she worked there with ballet dancers and rhythmic gymnasts.</p>
-                        <p class="max-w-[38rem]">In Los Angeles she turned to post-rehabilitation work: chronic pain, nerve damage, joint conditions, muscle atrophy.</p>
-                        <p class="max-w-[38rem] text-soft">Certified by Romana Pilates International, with further training in Pilates for dancers (BASI) and prenatal and postpartum Pilates.</p>
+                        <h2>About Sofya</h2>
+                        <p class="max-w-[38rem]">Sofya is a Romana Pilates International certified Pilates instructor offering instruction in Los Angeles, California.</p>
+                        <p class="max-w-[38rem]">Sofya was born in Vladivostok, Russia, where she received extensive dance training. While dancing professionally in New York City, she discovered Pilates and was immediately drawn to the method's emphasis on the mind-body connection and quality of movement.</p>
+                        <p class="max-w-[38rem]">For over a decade, Sofya worked with award-winning ballet dancers and rhythmic gymnasts in NYC, incorporating Pilates into her teaching to enhance performance and strengthen both body and mind. She then transitioned her focus to post-rehabilitation clientele, working with clients in Los Angeles experiencing chronic pain, nerve damage, muscle atrophy, joint conditions, and various post-treatment needs. Witnessing her clients' transformations through Pilates is a source of great joy for Sofya.</p>
+                        <p class="max-w-[38rem]">Sofya's Pilates training includes a comprehensive classical program at Romana Pilates International, WHP, Pilates for dancers (Basi Pilates), prenatal and postpartum Pilates, and Functional Range Conditioning (FRC). She continues her education under Master Instructor Trish Garland, personally chosen by Romana Kryzanowska, a leading disciple of Joseph Pilates.</p>
                     </div>
                 </div>
                 <ol class="lineage" aria-label="Teaching lineage">
