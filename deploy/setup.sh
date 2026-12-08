@@ -51,7 +51,9 @@ chmod 755 "$BASE"
 install -d -o "$APP" -g "$APP" "$BASE/releases" "$BASE/shared" \
     "$BASE/shared/storage/app/public" "$BASE/shared/storage/logs" \
     "$BASE/shared/storage/framework/cache/data" "$BASE/shared/storage/framework/sessions" \
-    "$BASE/shared/storage/framework/views"
+    "$BASE/shared/storage/framework/views" "$BASE/shared/storage/app/private"
+# install -d leaves missing parents owned by root, so hand the whole tree to the app user.
+chown -R "$APP:$APP" "$BASE/shared"
 [ -f "$BASE/shared/database.sqlite" ] || install -o "$APP" -g "$APP" -m 640 /dev/null "$BASE/shared/database.sqlite"
 
 if [ ! -f "$BASE/shared/.env" ]; then
@@ -104,6 +106,8 @@ systemctl restart php$PHP-fpm
 
 # Nginx. \$realpath_root resolves the "current" symlink, so PHP sees the new release
 # right after a switch instead of a cached path to the old one.
+# certbot later adds HTTPS to this same file, so it is written only once.
+if [ ! -f /etc/nginx/sites-available/$APP ]; then
 cat > /etc/nginx/sites-available/$APP <<EOF
 server {
     listen 80 default_server;
@@ -147,6 +151,7 @@ server {
     }
 }
 EOF
+fi
 ln -sfn /etc/nginx/sites-available/$APP /etc/nginx/sites-enabled/$APP
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
@@ -176,6 +181,7 @@ systemctl enable $APP-queue.service
 echo "* * * * * $APP /usr/bin/php$PHP $BASE/current/artisan schedule:run > /dev/null 2>&1" > /etc/cron.d/$APP
 
 # SSH by key only; web ports open.
+[ -s /root/.ssh/authorized_keys ] || { echo 'No SSH key for root, keeping password login' >&2; exit 1; }
 echo 'PasswordAuthentication no' > /etc/ssh/sshd_config.d/10-$APP.conf
 systemctl reload ssh
 ufw allow OpenSSH

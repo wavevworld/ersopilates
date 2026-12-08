@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Deploy the main branch as a new release and switch to it.
 # Usage, from the repo root: ssh root@HOST 'bash -s' < deploy/deploy.sh
-set -euo pipefail
+# -E makes the ERR trap fire for failures inside functions too.
+set -Eeuo pipefail
 
 APP=ersopilates
 BASE=/var/www/$APP
