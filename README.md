@@ -41,6 +41,20 @@ php artisan make:filament-user
 - Requests older than 180 days are deleted by a daily scheduled task. Run the scheduler: `php artisan schedule:work` locally, or `schedule:run` from cron in production.
 - The queue must stay on the database driver and the same connection as the app data: a request and its email job are saved in one transaction.
 
+## Deploy
+
+One Ubuntu 24.04 server: nginx, PHP-FPM, SQLite, a systemd queue worker and cron for the scheduler. Both scripts run from the repo root.
+
+```bash
+ssh root@HOST 'bash -s' < deploy/setup.sh   # once, safe to repeat
+ssh root@HOST 'bash -s' < deploy/deploy.sh  # every release of main
+```
+
+- Each deploy builds a new release in `/var/www/ersopilates/releases` and then switches the `current` symlink. A failed build leaves the live release untouched.
+- `.env`, the database and `storage` live in `/var/www/ersopilates/shared`. `setup.sh` creates `.env` with a fresh key; set `ADMIN_EMAILS` and the mail settings there.
+- HTTPS after DNS points to the server: `certbot --nginx -d ersopilates.com -d www.ersopilates.com`.
+- Rollback: point `current` to the previous release and run `systemctl reload php8.4-fpm`.
+
 ## Checks
 
 ```bash
