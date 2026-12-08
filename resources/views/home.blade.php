@@ -128,13 +128,6 @@
                         <dd class="[overflow-wrap:anywhere]"><a href="mailto:{{ $studio['email'] }}">{{ $studio['email'] }}</a></dd>
                     </div>
                     <div class="min-w-0">
-                        <dt class="text-[0.95rem] font-semibold">Text, iMessage or call</dt>
-                        <dd>
-                            <a href="sms:{{ $studio['phone_e164'] }}">{{ $studio['phone'] }}</a>
-                            <a href="tel:{{ $studio['phone_e164'] }}" class="ml-3 text-[0.95rem]">Call</a>
-                        </dd>
-                    </div>
-                    <div class="min-w-0">
                         <dt class="text-[0.95rem] font-semibold">Studio</dt>
                         <dd>{{ $address['street'] }}, {{ $address['city'] }}, {{ $address['region'] }} {{ $address['postal_code'] }}</dd>
                     </div>

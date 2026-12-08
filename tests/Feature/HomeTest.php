@@ -87,18 +87,13 @@ it('omits the clients section without published testimonials', function () {
         ->assertDontSee('href="#clients"', escape: false);
 });
 
-it('shows contact details from the studio config', function () {
-    config([
-        'studio.email' => 'hello@example.com',
-        'studio.phone' => '(555) 010-0000',
-        'studio.phone_e164' => '+15550100000',
-    ]);
+it('shows the studio email and no phone', function () {
+    config(['studio.email' => 'hello@example.com']);
 
     get('/')
         ->assertSee('mailto:hello@example.com', escape: false)
-        ->assertSee('sms:+15550100000', escape: false)
-        ->assertSee('tel:+15550100000', escape: false)
-        ->assertSee('(555) 010-0000');
+        ->assertDontSee('sms:', escape: false)
+        ->assertDontSee('tel:', escape: false);
 });
 
 it('publishes valid local business structured data', function () {
@@ -110,9 +105,9 @@ it('publishes valid local business structured data', function () {
     expect($data)
         ->toHaveKey('@type', 'HealthClub')
         ->toHaveKey('name', 'ErSo Pilates')
-        ->toHaveKey('telephone', '+13476799421')
         ->toHaveKey('address.streetAddress', '3205 Manhattan Ave')
         ->toHaveKey('address.postalCode', '90254');
+    expect(str_contains($html, '"telephone"'))->toBeFalse();
 });
 
 it('escapes admin-entered text', function () {
