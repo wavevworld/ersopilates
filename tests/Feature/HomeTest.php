@@ -156,3 +156,13 @@ it('introduces the sessions with the classical method', function () {
 
     get('/')->assertSee('The Classical Pilates method of body conditioning');
 });
+
+it('shows the photo strip in the about section', function () {
+    get('/')
+        ->assertSeeInOrder([
+            'Sofya extending one leg up over the ladder barrel',
+            'Sofya kneeling on the reformer, pulling the straps',
+            'Sofya in a star shape on the ladder barrel',
+            'Sofya in a bridge on the reformer',
+        ]);
+});

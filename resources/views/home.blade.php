@@ -75,12 +75,18 @@
                         <p class="max-w-[38rem]">Sofya's Pilates training includes a comprehensive classical program at Romana Pilates International, WHP, Pilates for dancers (Basi Pilates), prenatal and postpartum Pilates, and Functional Range Conditioning (FRC). She continues her education under Master Instructor Trish Garland, personally chosen by Romana Kryzanowska, a leading disciple of Joseph Pilates.</p>
                     </div>
                 </div>
-                <ol class="lineage" aria-label="Teaching lineage">
-                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">Joseph Pilates</b><span class="text-[0.95rem] text-soft">Created the method</span></li>
-                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">Romana Kryzanowska</b><span class="text-[0.95rem] text-soft">His leading disciple</span></li>
-                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">Trish Garland</b><span class="text-[0.95rem] text-soft">Master Instructor, chosen by Romana</span></li>
-                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">{{ $studio['instructor'] }}</b><span class="text-[0.95rem] text-soft">Continues her studies with Trish</span></li>
-                </ol>
+                {{-- Three portrait photos and one landscape photo twice as wide share one row height. --}}
+                <div class="mt-[clamp(3rem,6vw,5rem)] grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_1fr_2fr]">
+                    @foreach ([
+                        ['strip-barrel-leg', 900, 1200, 'Sofya extending one leg up over the ladder barrel'],
+                        ['strip-reformer-straps', 900, 1200, 'Sofya kneeling on the reformer, pulling the straps'],
+                        ['strip-barrel-star', 900, 1200, 'Sofya in a star shape on the ladder barrel'],
+                        ['strip-reformer-bridge', 1200, 800, 'Sofya in a bridge on the reformer'],
+                    ] as [$image, $width, $height, $alt])
+                        <img class="{{ $width > $height ? 'col-span-2 md:col-span-1 aspect-[3/2]' : 'aspect-[3/4]' }} h-full w-full rounded-[1rem] object-cover"
+                            src="{{ Vite::asset("resources/images/$image.webp") }}" width="{{ $width }}" height="{{ $height }}" loading="lazy" alt="{{ $alt }}">
+                    @endforeach
+                </div>
             </div>
         </section>
 
