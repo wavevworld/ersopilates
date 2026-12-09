@@ -41,6 +41,25 @@
     </div>
 
     <main>
+        @if (filled($studio['youtube_video_id']))
+            {{-- Only a local photo loads with the page. The YouTube player, and with it any
+                 request to Google, comes on click; without JS the link opens the video on YouTube. --}}
+            <section aria-label="Video" class="wrap pt-[clamp(3rem,7vw,6rem)]">
+                <div class="relative aspect-video overflow-hidden rounded-[1.5rem] bg-ink">
+                    <a href="https://www.youtube.com/watch?v={{ $studio['youtube_video_id'] }}" data-youtube="{{ $studio['youtube_video_id'] }}"
+                        class="group block h-full" aria-label="Play the video">
+                        <img class="photo object-[50%_35%] opacity-90 transition-opacity group-hover:opacity-100" src="{{ Vite::asset('resources/images/barrel-arch.webp') }}"
+                            width="1200" height="1680" loading="lazy" alt="">
+                        <span class="absolute inset-0 grid place-items-center">
+                            <span class="grid size-20 place-items-center rounded-full bg-floor/90 transition-transform group-hover:scale-105">
+                                <svg viewBox="0 0 24 24" class="ml-1 size-8 fill-ink" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                            </span>
+                        </span>
+                    </a>
+                </div>
+            </section>
+        @endif
+
         <section id="about" class="band">
             <div class="wrap">
                 <div class="grid items-center gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[0.8fr_1.2fr]">
