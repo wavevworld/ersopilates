@@ -134,3 +134,35 @@ it('builds canonical links from the app url, not the request host', function () 
         ->assertSee('<meta property="og:url" content="https://ersopilates.com/">', escape: false)
         ->assertSee('"url":"https://ersopilates.com/"', escape: false);
 });
+
+it('hides the video block without a video id', function () {
+    config(['studio.youtube_video_id' => null]);
+
+    get('/')->assertDontSee('data-youtube', escape: false);
+});
+
+it('shows the video as a local poster linking to youtube', function () {
+    config(['studio.youtube_video_id' => 'abc123XYZ_-']);
+
+    get('/')
+        ->assertSee('href="https://www.youtube.com/watch?v=abc123XYZ_-"', escape: false)
+        ->assertSee('data-youtube="abc123XYZ_-"', escape: false)
+        ->assertDontSee('<iframe', escape: false)
+        ->assertDontSee('ytimg.com', escape: false);
+});
+
+it('introduces the sessions with the classical method', function () {
+    Service::factory()->published()->create();
+
+    get('/')->assertSee('The Classical Pilates method of body conditioning');
+});
+
+it('shows the photo strip in the about section', function () {
+    get('/')
+        ->assertSeeInOrder([
+            'Sofya extending one leg up over the ladder barrel',
+            'Sofya kneeling on the reformer, pulling the straps',
+            'Sofya in a star shape on the ladder barrel',
+            'Sofya in a bridge on the reformer',
+        ]);
+});

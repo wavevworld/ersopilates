@@ -41,6 +41,25 @@
     </div>
 
     <main>
+        @if (filled($studio['youtube_video_id']))
+            {{-- Only a local photo loads with the page. The YouTube player, and with it any
+                 request to Google, comes on click; without JS the link opens the video on YouTube. --}}
+            <section aria-label="Video" class="wrap pt-[clamp(3rem,7vw,6rem)]">
+                <div class="relative aspect-video overflow-hidden rounded-[1.5rem] bg-ink">
+                    <a href="https://www.youtube.com/watch?v={{ $studio['youtube_video_id'] }}" data-youtube="{{ $studio['youtube_video_id'] }}"
+                        class="group block h-full" aria-label="Play the video">
+                        <img class="photo object-[50%_35%] opacity-90 transition-opacity group-hover:opacity-100" src="{{ Vite::asset('resources/images/barrel-arch.webp') }}"
+                            width="1200" height="1680" loading="lazy" alt="">
+                        <span class="absolute inset-0 grid place-items-center">
+                            <span class="grid size-20 place-items-center rounded-full bg-floor/90 transition-transform group-hover:scale-105">
+                                <svg viewBox="0 0 24 24" class="ml-1 size-8 fill-ink" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                            </span>
+                        </span>
+                    </a>
+                </div>
+            </section>
+        @endif
+
         <section id="about" class="band">
             <div class="wrap">
                 <div class="grid items-center gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[0.8fr_1.2fr]">
@@ -56,12 +75,18 @@
                         <p class="max-w-[38rem]">Sofya's Pilates training includes a comprehensive classical program at Romana Pilates International, WHP, Pilates for dancers (Basi Pilates), prenatal and postpartum Pilates, and Functional Range Conditioning (FRC). She continues her education under Master Instructor Trish Garland, personally chosen by Romana Kryzanowska, a leading disciple of Joseph Pilates.</p>
                     </div>
                 </div>
-                <ol class="lineage" aria-label="Teaching lineage">
-                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">Joseph Pilates</b><span class="text-[0.95rem] text-soft">Created the method</span></li>
-                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">Romana Kryzanowska</b><span class="text-[0.95rem] text-soft">His leading disciple</span></li>
-                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">Trish Garland</b><span class="text-[0.95rem] text-soft">Master Instructor, chosen by Romana</span></li>
-                    <li><b class="block font-display text-[1.3rem] leading-tight font-normal">{{ $studio['instructor'] }}</b><span class="text-[0.95rem] text-soft">Continues her studies with Trish</span></li>
-                </ol>
+                {{-- Three portrait photos and one landscape photo twice as wide share one row height; on phones the landscape one takes its own row. --}}
+                <div class="mt-[clamp(3rem,6vw,5rem)] grid grid-cols-3 gap-3 md:grid-cols-[1fr_1fr_1fr_2fr]">
+                    @foreach ([
+                        ['strip-barrel-leg', 900, 1200, 'Sofya extending one leg up over the ladder barrel'],
+                        ['strip-reformer-straps', 900, 1200, 'Sofya kneeling on the reformer, pulling the straps'],
+                        ['strip-barrel-star', 900, 1200, 'Sofya in a star shape on the ladder barrel'],
+                        ['strip-reformer-bridge', 1200, 800, 'Sofya in a bridge on the reformer'],
+                    ] as [$image, $width, $height, $alt])
+                        <img class="{{ $width > $height ? 'col-span-3 md:col-span-1 aspect-[3/2]' : 'aspect-[3/4]' }} h-full w-full rounded-[1rem] object-cover"
+                            src="{{ Vite::asset("resources/images/$image.webp") }}" width="{{ $width }}" height="{{ $height }}" loading="lazy" alt="{{ $alt }}">
+                    @endforeach
+                </div>
             </div>
         </section>
 
@@ -69,6 +94,7 @@
             <section id="sessions" class="band bg-wall">
                 <div class="wrap">
                     <h2>Sessions</h2>
+                    <p class="mt-5 max-w-[42rem] text-xl">The Classical Pilates method of body conditioning is an exercise system focused on improving flexibility, strength, and balance for the whole body. It is a series of controlled, systematic movements coupled with focused breathing patterns that engage your body, mind, and spirit.</p>
                     <div class="mt-10 grid items-start gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[1.25fr_0.75fr]">
                         <ul class="min-w-0">
                             @foreach ($services as $service)
@@ -109,7 +135,7 @@
                     <div class="mt-10 grid gap-[clamp(1.5rem,4vw,3.5rem)] md:grid-cols-3">
                         @foreach ($testimonials as $testimonial)
                             <figure class="grid min-w-0 content-between gap-4">
-                                <blockquote class="font-display text-[1.55rem] leading-snug font-light">“{{ $testimonial->quote }}”</blockquote>
+                                <blockquote class="font-display text-[1.2rem] leading-relaxed font-light">“{{ $testimonial->quote }}”</blockquote>
                                 <figcaption class="text-soft">{{ $testimonial->author_name }}@if ($testimonial->author_role), {{ $testimonial->author_role }}@endif</figcaption>
                             </figure>
                         @endforeach
