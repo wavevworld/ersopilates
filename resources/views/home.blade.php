@@ -88,6 +88,7 @@
             <section id="sessions" class="band bg-wall">
                 <div class="wrap">
                     <h2>Sessions</h2>
+                    <p class="mt-5 max-w-[42rem] text-xl">The Classical Pilates method of body conditioning is an exercise system focused on improving flexibility, strength, and balance for the whole body. It is a series of controlled, systematic movements coupled with focused breathing patterns that engage your body, mind, and spirit.</p>
                     <div class="mt-10 grid items-start gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[1.25fr_0.75fr]">
                         <ul class="min-w-0">
                             @foreach ($services as $service)

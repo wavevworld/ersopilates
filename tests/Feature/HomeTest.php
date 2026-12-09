@@ -150,3 +150,9 @@ it('shows the video as a local poster linking to youtube', function () {
         ->assertDontSee('<iframe', escape: false)
         ->assertDontSee('ytimg.com', escape: false);
 });
+
+it('introduces the sessions with the classical method', function () {
+    Service::factory()->published()->create();
+
+    get('/')->assertSee('The Classical Pilates method of body conditioning');
+});
