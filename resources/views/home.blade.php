@@ -128,7 +128,7 @@
                     <div class="mt-10 grid gap-[clamp(1.5rem,4vw,3.5rem)] md:grid-cols-3">
                         @foreach ($testimonials as $testimonial)
                             <figure class="grid min-w-0 content-between gap-4">
-                                <blockquote class="font-display text-[1.55rem] leading-snug font-light">“{{ $testimonial->quote }}”</blockquote>
+                                <blockquote class="font-display text-[1.2rem] leading-relaxed font-light">“{{ $testimonial->quote }}”</blockquote>
                                 <figcaption class="text-soft">{{ $testimonial->author_name }}@if ($testimonial->author_role), {{ $testimonial->author_role }}@endif</figcaption>
                             </figure>
                         @endforeach
