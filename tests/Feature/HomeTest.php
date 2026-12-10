@@ -171,7 +171,7 @@ it('shows the portrait as the poster of a studio video that plays only on reques
     get('/')
         ->assertSeeInOrder([
             'data-on-demand muted loop playsinline preload="none"',
-            'aria-label="Portrait of Sofya Ershova in the studio"',
+            'role="img" aria-label="Portrait of Sofya Ershova in the studio"',
             '<source src="'.asset('videos/sofya-studio.mp4').'" type="video/mp4">',
             '<button type="button" data-play hidden aria-label="Play the video"',
             'About Sofya',

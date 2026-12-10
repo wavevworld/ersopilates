@@ -19,8 +19,10 @@ document.querySelectorAll('video[data-on-demand]').forEach((video) => {
 
     video.addEventListener('play', showState);
     video.addEventListener('pause', showState);
-    // A refused play() leaves the photo and the play icon; nothing to handle.
-    button.addEventListener('click', () => (video.paused ? video.play().catch(() => {}) : video.pause()));
+    // A source that fails to load (404, unsupported codec) never rejects play(): the error
+    // fires on the <source>. Pausing puts the play icon back over the photo.
+    video.querySelectorAll('source').forEach((source) => source.addEventListener('error', () => video.pause()));
+    button.addEventListener('click', () => (video.paused ? video.play().catch(() => video.pause()) : video.pause()));
     button.hidden = false;
 });
 

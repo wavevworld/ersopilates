@@ -67,7 +67,7 @@
                          keeps the page load at the photo. The play button stays hidden until app.js can run it. --}}
                     <div class="arch relative aspect-[4/5] min-w-0">
                         <video class="photo object-[70%_20%]" data-on-demand muted loop playsinline preload="none" width="720" height="900"
-                            poster="{{ Vite::asset('resources/images/portrait.webp') }}" aria-label="Portrait of Sofya Ershova in the studio">
+                            poster="{{ Vite::asset('resources/images/portrait.webp') }}" role="img" aria-label="Portrait of Sofya Ershova in the studio">
                             <source src="{{ asset('videos/sofya-studio.mp4') }}" type="video/mp4">
                         </video>
                         <button type="button" data-play hidden aria-label="Play the video"
