@@ -162,20 +162,21 @@ it('shows the photo strip in the about section', function () {
         ->assertSeeInOrder([
             'Sofya extending one leg up over the ladder barrel',
             'Sofya kneeling on the reformer, pulling the straps',
-            'Portrait of Sofya Ershova in the studio',
+            'Sofya in a star shape on the ladder barrel',
             'Sofya in a bridge on the reformer',
         ]);
 });
 
-it('shows the silent studio video above the bio, posted with its first frame', function () {
+it('shows the portrait as the poster of a studio video that plays only on request', function () {
     get('/')
         ->assertSeeInOrder([
-            '<video class="photo" data-ambient muted loop playsinline preload="none"',
-            'poster="'.asset('videos/sofya-studio.webp').'"',
+            'data-on-demand muted loop playsinline preload="none"',
+            'aria-label="Portrait of Sofya Ershova in the studio"',
             '<source src="'.asset('videos/sofya-studio.mp4').'" type="video/mp4">',
+            '<button type="button" data-play hidden aria-label="Play the video"',
             'About Sofya',
-        ], false);
+        ], false)
+        ->assertDontSee('autoplay', false);
 
-    expect(public_path('videos/sofya-studio.mp4'))->toBeFile()
-        ->and(public_path('videos/sofya-studio.webp'))->toBeFile();
+    expect(public_path('videos/sofya-studio.mp4'))->toBeFile();
 });

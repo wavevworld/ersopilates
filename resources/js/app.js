@@ -2,24 +2,27 @@
 // Imported as URLs so the bundler keeps them; the module itself ships no image data.
 import.meta.glob('../images/**', { eager: true, query: '?url', import: 'default' });
 
-// Play silent ambient videos only while they are on screen, and never for visitors who
-// ask the system for reduced motion: they keep the poster.
-const ambientVideos = document.querySelectorAll('video[data-ambient]');
+// A video posted with a photo plays only when asked. One button toggles play and pause,
+// so it can always be stopped, by keyboard too.
+document.querySelectorAll('video[data-on-demand]').forEach((video) => {
+    const button = video.parentElement.querySelector('button[data-play]');
 
-if (ambientVideos.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver((entries) => {
-        for (const { target, isIntersecting } of entries) {
-            if (isIntersecting) {
-                // A blocked autoplay (e.g. iOS low power mode) leaves the poster; nothing to handle.
-                target.play().catch(() => {});
-            } else {
-                target.pause();
-            }
-        }
-    }, { threshold: 0.25 });
+    if (!button) {
+        return;
+    }
 
-    ambientVideos.forEach((video) => observer.observe(video));
-}
+    const showState = () => {
+        button.querySelector('[data-icon="play"]').hidden = !video.paused;
+        button.querySelector('[data-icon="pause"]').hidden = video.paused;
+        button.setAttribute('aria-label', video.paused ? 'Play the video' : 'Pause the video');
+    };
+
+    video.addEventListener('play', showState);
+    video.addEventListener('pause', showState);
+    // A refused play() leaves the photo and the play icon; nothing to handle.
+    button.addEventListener('click', () => (video.paused ? video.play().catch(() => {}) : video.pause()));
+    button.hidden = false;
+});
 
 // Swap the video poster for the YouTube player on click. A modified click (new tab,
 // new window) keeps the plain link behaviour.
