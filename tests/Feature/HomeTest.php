@@ -162,7 +162,20 @@ it('shows the photo strip in the about section', function () {
         ->assertSeeInOrder([
             'Sofya extending one leg up over the ladder barrel',
             'Sofya kneeling on the reformer, pulling the straps',
-            'Sofya in a star shape on the ladder barrel',
+            'Portrait of Sofya Ershova in the studio',
             'Sofya in a bridge on the reformer',
         ]);
+});
+
+it('shows the silent studio video above the bio, posted with its first frame', function () {
+    get('/')
+        ->assertSeeInOrder([
+            '<video class="photo" data-ambient muted loop playsinline preload="none"',
+            'poster="'.asset('videos/sofya-studio.webp').'"',
+            '<source src="'.asset('videos/sofya-studio.mp4').'" type="video/mp4">',
+            'About Sofya',
+        ], false);
+
+    expect(public_path('videos/sofya-studio.mp4'))->toBeFile()
+        ->and(public_path('videos/sofya-studio.webp'))->toBeFile();
 });

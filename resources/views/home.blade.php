@@ -63,9 +63,13 @@
         <section id="about" class="band">
             <div class="wrap">
                 <div class="grid items-center gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[0.8fr_1.2fr]">
+                    {{-- A silent loop that app.js plays only while it is on screen; without JS, or with
+                         reduced motion, the poster stays. preload="none" keeps the page load at the poster. --}}
                     <div class="arch aspect-[4/5] min-w-0">
-                        <img class="photo object-[70%_20%]" src="{{ Vite::asset('resources/images/portrait.webp') }}" width="1200" height="1680" loading="lazy"
-                            alt="Portrait of Sofya Ershova in the studio">
+                        <video class="photo" data-ambient muted loop playsinline preload="none" width="720" height="900"
+                            poster="{{ asset('videos/sofya-studio.webp') }}" aria-label="Sofya teaching in the studio">
+                            <source src="{{ asset('videos/sofya-studio.mp4') }}" type="video/mp4">
+                        </video>
                     </div>
                     <div class="grid min-w-0 gap-5">
                         <h2>About Sofya</h2>
@@ -80,7 +84,7 @@
                     @foreach ([
                         ['strip-barrel-leg', 900, 1200, 'Sofya extending one leg up over the ladder barrel'],
                         ['strip-reformer-straps', 900, 1200, 'Sofya kneeling on the reformer, pulling the straps'],
-                        ['strip-barrel-star', 900, 1200, 'Sofya in a star shape on the ladder barrel'],
+                        ['portrait', 1200, 1680, 'Portrait of Sofya Ershova in the studio'],
                         ['strip-reformer-bridge', 1200, 800, 'Sofya in a bridge on the reformer'],
                     ] as [$image, $width, $height, $alt])
                         <img class="{{ $width > $height ? 'col-span-3 md:col-span-1 aspect-[3/2]' : 'aspect-[3/4]' }} h-full w-full rounded-[1rem] object-cover"

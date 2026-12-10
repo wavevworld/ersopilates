@@ -2,6 +2,25 @@
 // Imported as URLs so the bundler keeps them; the module itself ships no image data.
 import.meta.glob('../images/**', { eager: true, query: '?url', import: 'default' });
 
+// Play silent ambient videos only while they are on screen, and never for visitors who
+// ask the system for reduced motion: they keep the poster.
+const ambientVideos = document.querySelectorAll('video[data-ambient]');
+
+if (ambientVideos.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+        for (const { target, isIntersecting } of entries) {
+            if (isIntersecting) {
+                // A blocked autoplay (e.g. iOS low power mode) leaves the poster; nothing to handle.
+                target.play().catch(() => {});
+            } else {
+                target.pause();
+            }
+        }
+    }, { threshold: 0.25 });
+
+    ambientVideos.forEach((video) => observer.observe(video));
+}
+
 // Swap the video poster for the YouTube player on click. A modified click (new tab,
 // new window) keeps the plain link behaviour.
 document.addEventListener('click', (event) => {
