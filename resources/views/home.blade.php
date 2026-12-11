@@ -63,9 +63,18 @@
         <section id="about" class="band">
             <div class="wrap">
                 <div class="grid items-center gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[0.8fr_1.2fr]">
-                    <div class="arch aspect-[4/5] min-w-0">
-                        <img class="photo object-[70%_20%]" src="{{ Vite::asset('resources/images/portrait.webp') }}" width="1200" height="1680" loading="lazy"
-                            alt="Portrait of Sofya Ershova in the studio">
+                    {{-- The portrait is the poster of a silent clip that plays only on request; preload="none"
+                         keeps the page load at the photo. The play button stays hidden until app.js can run it. --}}
+                    <div class="arch relative aspect-[4/5] min-w-0">
+                        <video class="photo object-[70%_20%]" data-on-demand muted loop playsinline preload="none" width="720" height="900"
+                            poster="{{ Vite::asset('resources/images/portrait.webp') }}" role="img" aria-label="Portrait of Sofya Ershova in the studio">
+                            <source src="{{ asset('videos/sofya-studio.mp4') }}" type="video/mp4">
+                        </video>
+                        <button type="button" data-play hidden aria-label="Play the video"
+                            class="absolute bottom-5 left-5 grid size-12 place-items-center rounded-full bg-floor/90 transition-transform hover:scale-105">
+                            <svg viewBox="0 0 24 24" class="ml-0.5 size-5 fill-ink" data-icon="play" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                            <svg viewBox="0 0 24 24" class="size-5 fill-ink" data-icon="pause" hidden aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                        </button>
                     </div>
                     <div class="grid min-w-0 gap-5">
                         <h2>About Sofya</h2>
