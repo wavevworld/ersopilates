@@ -183,11 +183,11 @@ it('shows the portrait as the poster of a studio video that plays only on reques
         ->assertSeeInOrder([
             'data-on-demand muted loop playsinline preload="none"',
             'role="img" aria-label="Portrait of Sofya Ershova in the studio"',
-            '<source src="'.asset('videos/sofya-studio.mp4').'" type="video/mp4">',
+            '<source src="'.asset('videos/sofya-teaching.mp4').'" type="video/mp4">',
             '<button type="button" data-play hidden aria-label="Play the video"',
             'About Sofya',
         ], false)
         ->assertDontSee('autoplay', false);
 
-    expect(public_path('videos/sofya-studio.mp4'))->toBeFile();
+    expect(public_path('videos/sofya-teaching.mp4'))->toBeFile();
 });
