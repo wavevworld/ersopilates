@@ -145,7 +145,13 @@
                         @foreach ($testimonials as $testimonial)
                             <figure class="grid min-w-0 content-between gap-4">
                                 <blockquote class="font-display text-[1.2rem] leading-relaxed font-light">“{{ $testimonial->quote }}”</blockquote>
-                                <figcaption class="text-soft">{{ $testimonial->author_name }}@if ($testimonial->author_role), {{ $testimonial->author_role }}@endif</figcaption>
+                                <figcaption class="flex items-center gap-3 text-soft">
+                                    @if ($testimonial->photo_url)
+                                        {{-- The name next to it already says who it is, so the photo needs no alt text. --}}
+                                        <img class="size-12 shrink-0 rounded-full object-cover" src="{{ $testimonial->photo_url }}" width="48" height="48" loading="lazy" alt="">
+                                    @endif
+                                    <span>{{ $testimonial->author_name }}@if ($testimonial->author_role), {{ $testimonial->author_role }}@endif</span>
+                                </figcaption>
                             </figure>
                         @endforeach
                     </div>

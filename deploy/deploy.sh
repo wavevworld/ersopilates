@@ -34,6 +34,9 @@ as_app "npm ci --no-audit --no-fund && npm run build && rm -rf node_modules"
 # Migrations run against the shared database while the old release still serves,
 # so they have to stay compatible with the previous code.
 as_app "php$PHP artisan migrate --force"
+# public/ is part of each release, so each one needs its own public/storage link to the
+# uploads in the shared storage.
+as_app "php$PHP artisan storage:link"
 as_app "php$PHP artisan optimize && php$PHP artisan filament:optimize"
 
 trap - ERR
