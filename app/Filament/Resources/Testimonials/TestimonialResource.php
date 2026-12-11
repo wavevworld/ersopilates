@@ -9,12 +9,14 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
@@ -38,6 +40,19 @@ class TestimonialResource extends Resource
                     ->label('Author role')
                     ->helperText('Optional, e.g. "former collegiate athlete".')
                     ->maxLength(255),
+                // Cropped to a square and shrunk to 400 px in the browser, so a phone photo of
+                // several MB reaches the server small. No SVG: it can carry scripts.
+                FileUpload::make('photo_path')
+                    ->label('Photo')
+                    ->helperText('Optional. Only with the client\'s consent.')
+                    ->avatar()
+                    ->automaticallyResizeImagesToWidth('400')
+                    ->automaticallyResizeImagesToHeight('400')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->maxSize(5120)
+                    ->disk(Testimonial::PHOTO_DISK)
+                    ->directory('testimonials')
+                    ->visibility('public'),
                 Textarea::make('quote')
                     ->required()
                     ->rows(6)
@@ -52,6 +67,10 @@ class TestimonialResource extends Resource
         return $table
             ->recordTitleAttribute('author_name')
             ->columns([
+                ImageColumn::make('photo_path')
+                    ->label('Photo')
+                    ->disk(Testimonial::PHOTO_DISK)
+                    ->circular(),
                 TextColumn::make('author_name')
                     ->description(fn (Testimonial $record): ?string => $record->author_role)
                     ->searchable(),

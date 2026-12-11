@@ -3,6 +3,7 @@
 use App\Models\Service;
 use App\Models\Testimonial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\withoutVite;
@@ -77,6 +78,16 @@ it('shows published testimonials with an optional role', function () {
         ->assertSee('Miguel S.')
         ->assertDontSee('Miguel S.,')
         ->assertDontSee('Unpublished Person');
+});
+
+it('shows a client photo only for testimonials that have one', function () {
+    Testimonial::factory()->published()->create(['author_name' => 'With Photo', 'photo_path' => 'testimonials/with.jpg']);
+    Testimonial::factory()->published()->create(['author_name' => 'No Photo']);
+
+    $html = get('/')->assertOk()->getContent();
+
+    expect(substr_count((string) $html, '/storage/testimonials/'))->toBe(1)
+        ->and($html)->toContain(Storage::disk('public')->url('testimonials/with.jpg'));
 });
 
 it('omits the clients section without published testimonials', function () {
