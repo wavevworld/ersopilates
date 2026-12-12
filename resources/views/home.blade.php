@@ -170,7 +170,7 @@
                     <div class="min-w-0">
                         <dt class="text-[0.95rem] font-semibold">Studios</dt>
                         <dd>
-                            <p>Privates and duets at two studios, or online:</p>
+                            <p>Privates and duets at these studios, or online:</p>
                             <ul class="mt-2 grid gap-3">
                                 @foreach ($locations as $location)
                                     @php($line = "{$location['street']}, {$location['city']}, {$location['region']} {$location['postal_code']}")

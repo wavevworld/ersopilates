@@ -31,6 +31,19 @@ class HomeController extends Controller
      */
     private function schema(): array
     {
+        $places = array_map(fn (array $location): array => [
+            '@type' => 'Place',
+            'name' => $location['name'],
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => $location['street'],
+                'addressLocality' => $location['city'],
+                'addressRegion' => $location['region'],
+                'postalCode' => $location['postal_code'],
+                'addressCountry' => $location['country'],
+            ],
+        ], $this->locations());
+
         return [
             '@context' => 'https://schema.org',
             '@type' => 'HealthClub',
@@ -38,15 +51,10 @@ class HomeController extends Controller
             'url' => rtrim(Config::string('app.url'), '/').'/',
             'email' => Config::string('studio.email'),
             'sameAs' => [Config::string('studio.instagram')],
-            'address' => array_map(fn (array $location): array => [
-                '@type' => 'PostalAddress',
-                'name' => $location['name'],
-                'streetAddress' => $location['street'],
-                'addressLocality' => $location['city'],
-                'addressRegion' => $location['region'],
-                'postalCode' => $location['postal_code'],
-                'addressCountry' => $location['country'],
-            ], $this->locations()),
+            // Local business results take a single address, so the first studio is the main
+            // one; every studio is listed as a place where sessions happen.
+            'address' => $places[0]['address'],
+            'location' => $places,
         ];
     }
 
