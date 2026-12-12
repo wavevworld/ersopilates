@@ -20,12 +20,29 @@ return [
     // The id from youtube.com/watch?v=<id>. Empty hides the video block.
     'youtube_video_id' => null,
 
-    'address' => [
-        'street' => '3205 Manhattan Ave',
-        'city' => 'Hermosa Beach',
-        'region' => 'CA',
-        'postal_code' => '90254',
-        'country' => 'US',
+    // The town named in the headline and footer; every studio below is in it.
+    'city' => 'Hermosa Beach',
+
+    // Studios where sessions take place, in the order they are listed.
+    'locations' => [
+        [
+            'name' => 'FORM Classical Pilates LA',
+            'note' => 'Fully equipped Gratz studio',
+            'street' => '555 Pier Ave #10',
+            'city' => 'Hermosa Beach',
+            'region' => 'CA',
+            'postal_code' => '90254',
+            'country' => 'US',
+        ],
+        [
+            'name' => 'The Pilates Room',
+            'note' => null,
+            'street' => '3205 Manhattan Ave',
+            'city' => 'Hermosa Beach',
+            'region' => 'CA',
+            'postal_code' => '90254',
+            'country' => 'US',
+        ],
     ],
 
 ];

@@ -116,9 +116,23 @@ it('publishes valid local business structured data', function () {
     expect($data)
         ->toHaveKey('@type', 'HealthClub')
         ->toHaveKey('name', 'ErSo Pilates')
-        ->toHaveKey('address.streetAddress', '3205 Manhattan Ave')
-        ->toHaveKey('address.postalCode', '90254');
+        ->toHaveKey('address.0.streetAddress', '555 Pier Ave #10')
+        ->toHaveKey('address.1.streetAddress', '3205 Manhattan Ave')
+        ->toHaveKey('address.1.postalCode', '90254');
     expect(str_contains($html, '"telephone"'))->toBeFalse();
+});
+
+it('lists both studios with map links, then the online option', function () {
+    get('/')
+        ->assertSeeInOrder([
+            'FORM Classical Pilates LA',
+            'fully equipped Gratz studio',
+            '555 Pier Ave #10, Hermosa Beach, CA 90254',
+            'The Pilates Room',
+            '3205 Manhattan Ave, Hermosa Beach, CA 90254',
+            'Virtual',
+        ])
+        ->assertSee('https://www.google.com/maps/search/?api=1&amp;query='.urlencode('The Pilates Room, 3205 Manhattan Ave, Hermosa Beach, CA 90254'), escape: false);
 });
 
 it('escapes admin-entered text', function () {

@@ -19,6 +19,7 @@ class HomeController extends Controller
             'testimonials' => Testimonial::query()->published()->ordered()->get(),
             // One shared length is stated once; otherwise each session shows its own.
             'sharedDuration' => $durations->count() === 1 ? $durations->first() : null,
+            'locations' => $this->locations(),
             'schema' => $this->schema(),
         ]);
     }
@@ -37,14 +38,24 @@ class HomeController extends Controller
             'url' => rtrim(Config::string('app.url'), '/').'/',
             'email' => Config::string('studio.email'),
             'sameAs' => [Config::string('studio.instagram')],
-            'address' => [
+            'address' => array_map(fn (array $location): array => [
                 '@type' => 'PostalAddress',
-                'streetAddress' => Config::string('studio.address.street'),
-                'addressLocality' => Config::string('studio.address.city'),
-                'addressRegion' => Config::string('studio.address.region'),
-                'postalCode' => Config::string('studio.address.postal_code'),
-                'addressCountry' => Config::string('studio.address.country'),
-            ],
+                'name' => $location['name'],
+                'streetAddress' => $location['street'],
+                'addressLocality' => $location['city'],
+                'addressRegion' => $location['region'],
+                'postalCode' => $location['postal_code'],
+                'addressCountry' => $location['country'],
+            ], $this->locations()),
         ];
+    }
+
+    /**
+     * @return list<array{name: string, note: ?string, street: string, city: string, region: string, postal_code: string, country: string}>
+     */
+    private function locations(): array
+    {
+        /** @var list<array{name: string, note: ?string, street: string, city: string, region: string, postal_code: string, country: string}> */
+        return Config::array('studio.locations');
     }
 }

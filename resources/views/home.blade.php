@@ -1,6 +1,5 @@
 @php
     $studio = config('studio');
-    $address = $studio['address'];
 @endphp
 
 <x-layouts.site
@@ -30,7 +29,7 @@
         <section class="wrap grid items-end gap-[clamp(2rem,5vw,5rem)] pt-[clamp(1.5rem,4vw,3rem)] md:grid-cols-[1.1fr_0.9fr]">
             <div class="grid min-w-0 justify-items-start gap-7 md:pb-[clamp(2rem,6vw,5rem)]">
                 <h1>Classical Pilates, one to one</h1>
-                <p class="max-w-[34rem] text-xl">Private sessions with {{ $studio['instructor'] }} in {{ $address['city'] }}, for dancers, athletes, people recovering from injury, and anyone who wants to move better.</p>
+                <p class="max-w-[34rem] text-xl">Private sessions with {{ $studio['instructor'] }} in {{ $studio['city'] }}, for dancers, athletes, people recovering from injury, and anyone who wants to move better.</p>
                 <a class="btn" href="#book">Request a session</a>
             </div>
             <div class="arch aspect-[4/5.4] min-w-0">
@@ -169,8 +168,20 @@
                         <dd class="[overflow-wrap:anywhere]"><a href="mailto:{{ $studio['email'] }}">{{ $studio['email'] }}</a></dd>
                     </div>
                     <div class="min-w-0">
-                        <dt class="text-[0.95rem] font-semibold">Studio</dt>
-                        <dd>{{ $address['street'] }}, {{ $address['city'] }}, {{ $address['region'] }} {{ $address['postal_code'] }}</dd>
+                        <dt class="text-[0.95rem] font-semibold">Studios</dt>
+                        <dd>
+                            <p>Privates and duets at two studios, or online:</p>
+                            <ul class="mt-2 grid gap-3">
+                                @foreach ($locations as $location)
+                                    @php($line = "{$location['street']}, {$location['city']}, {$location['region']} {$location['postal_code']}")
+                                    <li>
+                                        <span class="font-medium">{{ $location['name'] }}</span>@if ($location['note']), {{ lcfirst($location['note']) }}@endif<br>
+                                        <a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($location['name'].', '.$line) }}" target="_blank" rel="noopener">{{ $line }}</a>
+                                    </li>
+                                @endforeach
+                                <li><span class="font-medium">Virtual</span>, live online lessons wherever you are</li>
+                            </ul>
+                        </dd>
                     </div>
                     <div class="min-w-0">
                         <dt class="text-[0.95rem] font-semibold">Good to know</dt>
@@ -233,7 +244,7 @@
     </main>
 
     <footer class="wrap flex flex-wrap justify-between gap-x-8 gap-y-3 py-8 text-[0.95rem]">
-        <span>{{ $studio['name'] }}, {{ $address['city'] }}</span>
+        <span>{{ $studio['name'] }}, {{ $studio['city'] }}</span>
         <a href="{{ $studio['instagram'] }}">Instagram</a>
     </footer>
 </x-layouts.site>
