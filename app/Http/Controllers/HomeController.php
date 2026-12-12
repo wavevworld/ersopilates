@@ -11,14 +11,9 @@ class HomeController extends Controller
 {
     public function __invoke(): View
     {
-        $services = Service::query()->published()->ordered()->get();
-        $durations = $services->pluck('duration_minutes')->unique();
-
         return view('home', [
-            'services' => $services,
+            'services' => Service::query()->published()->ordered()->get(),
             'testimonials' => Testimonial::query()->published()->ordered()->get(),
-            // One shared length is stated once; otherwise each session shows its own.
-            'sharedDuration' => $durations->count() === 1 ? $durations->first() : null,
             'locations' => $this->locations(),
             'schema' => $this->schema(),
         ]);
@@ -59,11 +54,11 @@ class HomeController extends Controller
     }
 
     /**
-     * @return list<array{name: string, note: ?string, street: string, city: string, region: string, postal_code: string, country: string}>
+     * @return list<array{name: string, street: string, city: string, region: string, postal_code: string, country: string}>
      */
     private function locations(): array
     {
-        /** @var list<array{name: string, note: ?string, street: string, city: string, region: string, postal_code: string, country: string}> */
+        /** @var list<array{name: string, street: string, city: string, region: string, postal_code: string, country: string}> */
         return Config::array('studio.locations');
     }
 }

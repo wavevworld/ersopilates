@@ -109,19 +109,12 @@
                                 <li id="session-{{ $service->slug }}" class="grid gap-x-8 gap-y-2 border-t border-line py-6 last:border-b sm:grid-cols-[14rem_minmax(0,1fr)]">
                                     <div>
                                         <h3>{{ $service->name }}</h3>
-                                        @if ($service->price_cents !== null || $sharedDuration === null)
-                                            <p class="mt-1 text-soft">
-                                                @if ($service->price_cents !== null)
-                                                    <span data-price>{{ Number::currency($service->price_cents / 100, 'USD') }}</span>
-                                                @endif
-                                                @if ($service->price_cents !== null && $sharedDuration === null)
-                                                    ·
-                                                @endif
-                                                @if ($sharedDuration === null)
-                                                    {{ $service->duration_minutes }} min
-                                                @endif
-                                            </p>
-                                        @endif
+                                        <p class="mt-1 text-soft">
+                                            @if ($service->price_cents !== null)
+                                                <span data-price>{{ Number::currency($service->price_cents / 100, 'USD') }}</span> ·
+                                            @endif
+                                            {{ $service->duration_minutes }} min
+                                        </p>
                                     </div>
                                     <p class="min-w-0">{{ $service->description }}</p>
                                 </li>
@@ -170,22 +163,13 @@
                     <div class="min-w-0">
                         <dt class="text-[0.95rem] font-semibold">Studios</dt>
                         <dd>
-                            <p>Privates and duets at these studios, or online:</p>
-                            <ul class="mt-2 grid gap-3">
+                            <ul class="grid gap-1">
                                 @foreach ($locations as $location)
                                     @php($line = "{$location['street']}, {$location['city']}, {$location['region']} {$location['postal_code']}")
-                                    <li>
-                                        <span class="font-medium">{{ $location['name'] }}</span>@if ($location['note']), {{ lcfirst($location['note']) }}@endif<br>
-                                        <a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($location['name'].', '.$line) }}" target="_blank" rel="noopener">{{ $line }}</a>
-                                    </li>
+                                    <li><a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($location['name'].', '.$line) }}" target="_blank" rel="noopener">{{ $line }}</a></li>
                                 @endforeach
-                                <li><span class="font-medium">Virtual</span>, live online lessons wherever you are</li>
                             </ul>
                         </dd>
-                    </div>
-                    <div class="min-w-0">
-                        <dt class="text-[0.95rem] font-semibold">Good to know</dt>
-                        <dd>@if ($sharedDuration !== null){{ $sharedDuration }}-minute sessions. @endif Please cancel at least 24 hours ahead. Venmo, Zelle, check, or cash. All sales are final.</dd>
                     </div>
                 </dl>
                 </div>

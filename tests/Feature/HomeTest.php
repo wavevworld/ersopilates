@@ -40,23 +40,13 @@ it('shows a price only when one is set', function () {
     expect(substr_count((string) $html, 'data-price'))->toBe(1);
 });
 
-it('states a shared session length once', function () {
-    Service::factory()->published()->count(2)->create(['duration_minutes' => 55]);
-
-    get('/')
-        ->assertSee('55-minute sessions.')
-        ->assertDontSee('55 min');
-});
-
-it('shows each length when sessions differ', function () {
+it('shows the length on every session', function () {
     Service::factory()->published()->create(['duration_minutes' => 55]);
     Service::factory()->published()->create(['duration_minutes' => 90]);
 
-    get('/')
-        ->assertSee('55 min')
-        ->assertSee('90 min')
-        ->assertDontSee('-minute sessions.')
-        ->assertDontSee('data-price', escape: false);
+    $html = (string) get('/')->assertSee('90 min')->getContent();
+
+    expect(substr_count($html, '55 min'))->toBe(1);
 });
 
 it('omits the sessions section when nothing is published', function () {
@@ -124,17 +114,15 @@ it('publishes valid local business structured data', function () {
     expect(str_contains($html, '"telephone"'))->toBeFalse();
 });
 
-it('lists both studios with map links, then the online option', function () {
+it('lists the studio addresses with map links and no booking fine print', function () {
     get('/')
         ->assertSeeInOrder([
-            'FORM Classical Pilates LA',
-            'fully equipped Gratz studio',
             '555 Pier Ave #10, Hermosa Beach, CA 90254',
-            'The Pilates Room',
             '3205 Manhattan Ave, Hermosa Beach, CA 90254',
-            'Virtual',
         ])
-        ->assertSee('https://www.google.com/maps/search/?api=1&amp;query='.urlencode('The Pilates Room, 3205 Manhattan Ave, Hermosa Beach, CA 90254'), escape: false);
+        ->assertSee('https://www.google.com/maps/search/?api=1&amp;query='.urlencode('The Pilates Room, 3205 Manhattan Ave, Hermosa Beach, CA 90254'), escape: false)
+        ->assertDontSee('Good to know')
+        ->assertDontSee('Gratz');
 });
 
 it('escapes admin-entered text', function () {
