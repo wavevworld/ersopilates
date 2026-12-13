@@ -184,6 +184,14 @@ it('introduces the sessions with the classical method', function () {
     get('/')->assertSee('The Classical Pilates method of body conditioning');
 });
 
+it('quotes Sofya and links the Gratz Pilates feature in the about section', function () {
+    get('/')->assertSeeInOrder([
+        'About Sofya',
+        'the teacher-student bond are the key elements of Classical Pilates.',
+        'href="https://www.instagram.com/gratz_pilates/p/DMxyPR0MkjJ/" target="_blank" rel="noopener">Gratz Pilates</a>',
+    ], false);
+});
+
 it('shows the photo strip in the about section', function () {
     get('/')
         ->assertSeeInOrder([
