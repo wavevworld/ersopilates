@@ -114,15 +114,32 @@ it('publishes valid local business structured data', function () {
     expect(str_contains($html, '"telephone"'))->toBeFalse();
 });
 
-it('lists the studio addresses with map links and no booking fine print', function () {
+it('lists each studio by name and address with map links and no booking fine print', function () {
     get('/')
         ->assertSeeInOrder([
+            'FORM Classical Pilates LA',
             '555 Pier Ave #10, Hermosa Beach, CA 90254',
+            'The Pilates Room',
             '3205 Manhattan Ave, Hermosa Beach, CA 90254',
         ])
         ->assertSee('https://www.google.com/maps/search/?api=1&amp;query='.urlencode('The Pilates Room, 3205 Manhattan Ave, Hermosa Beach, CA 90254'), escape: false)
         ->assertDontSee('Good to know')
         ->assertDontSee('Gratz studio');
+});
+
+it('offers the booking link again after the sessions and the testimonials', function () {
+    Service::factory()->published()->create();
+    Testimonial::factory()->published()->create();
+
+    get('/')->assertSeeInOrder([
+        'href="#book">Request a session</a>',
+        'id="sessions"',
+        'href="#book">Request a session</a>',
+        'id="clients"',
+        'href="#book">Request a session</a>',
+        'id="book"',
+        'Sofya usually replies within a day.',
+    ], false);
 });
 
 it('escapes admin-entered text', function () {
