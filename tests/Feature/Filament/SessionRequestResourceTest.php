@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ReferralSource;
 use App\Filament\Resources\SessionRequests\Pages\ManageSessionRequests;
 use App\Filament\Resources\SessionRequests\SessionRequestResource;
 use App\Models\SessionRequest;
@@ -25,6 +26,16 @@ it('lists open requests by default and hides handled ones', function () {
     Livewire::test(ManageSessionRequests::class)
         ->assertCanSeeTableRecords($open)
         ->assertCanNotSeeTableRecords([$handled]);
+});
+
+it('filters requests by how the client heard about Sofya', function () {
+    $fromInstagram = SessionRequest::factory()->create(['referral_source' => ReferralSource::Instagram]);
+    $fromGoogle = SessionRequest::factory()->create(['referral_source' => ReferralSource::GoogleSearch]);
+
+    Livewire::test(ManageSessionRequests::class)
+        ->filterTable('referral_source', ReferralSource::Instagram->value)
+        ->assertCanSeeTableRecords([$fromInstagram])
+        ->assertCanNotSeeTableRecords([$fromGoogle]);
 });
 
 it('marks a request as handled', function () {

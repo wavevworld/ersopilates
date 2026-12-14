@@ -7,6 +7,12 @@ Email: {!! $sessionRequest->email !!}
 Phone: {!! $sessionRequest->phone !!}
 @endif
 Session: {!! $sessionRequest->service->name ?? 'Not sure yet' !!}
+@if ($sessionRequest->goal)
+Brings them: {!! $sessionRequest->goal->getLabel() !!}
+@endif
+@if ($sessionRequest->referral_source)
+Heard from: {!! $sessionRequest->referral_source->getLabel() !!}
+@endif
 @if ($sessionRequest->message)
 
 {!! $sessionRequest->message !!}

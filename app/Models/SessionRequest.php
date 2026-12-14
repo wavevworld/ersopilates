@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\BookingGoal;
+use App\Enums\ReferralSource;
 use Database\Factories\SessionRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -11,7 +13,7 @@ use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['name', 'email', 'phone', 'service_id', 'message'])]
+#[Fillable(['name', 'email', 'phone', 'service_id', 'goal', 'referral_source', 'message'])]
 class SessionRequest extends Model
 {
     /** @use HasFactory<SessionRequestFactory> */
@@ -59,6 +61,8 @@ class SessionRequest extends Model
     {
         return [
             'handled_at' => 'datetime',
+            'goal' => BookingGoal::class,
+            'referral_source' => ReferralSource::class,
         ];
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\BookingGoal;
+use App\Enums\ReferralSource;
 use App\Http\Controllers\SessionRequestController;
 use App\Http\Requests\StoreSessionRequestRequest;
 use App\Mail\NewSessionRequest;
@@ -66,7 +68,7 @@ it('shows a thank-you message after sending', function () {
     get('/')->assertSee('Thank you. Sofya will get back to you soon');
 });
 
-it('accepts a request without a session or phone', function () {
+it('accepts a request without a session, phone or intake answers', function () {
     post('/session-requests', sessionRequestPayload(['phone' => null, 'service_id' => null]))
         ->assertSessionHasNoErrors();
 
@@ -86,7 +88,27 @@ it('rejects invalid input and returns to the form', function (array $overrides, 
     'bad email' => [['email' => 'not-an-email'], 'email'],
     'long message' => [['message' => str_repeat('a', 2001)], 'message'],
     'unknown session' => [['service_id' => 999], 'service_id'],
+    'unknown goal' => [['goal' => 'free_massage'], 'goal'],
+    'unknown referral source' => [['referral_source' => 'tv'], 'referral_source'],
 ]);
+
+it('stores what brings the client and how they heard about Sofya', function () {
+    post('/session-requests', sessionRequestPayload(['goal' => 'injury_recovery', 'referral_source' => 'instagram']))
+        ->assertSessionHas('session_request_sent', true);
+
+    $request = SessionRequest::query()->sole();
+
+    expect($request->goal)->toBe(BookingGoal::InjuryRecovery)
+        ->and($request->referral_source)->toBe(ReferralSource::Instagram);
+});
+
+it('asks both intake questions as optional choices on the form', function () {
+    get('/')
+        ->assertSee('What brings you to Pilates? (optional)')
+        ->assertSeeInOrder(['name="goal"', 'value="pregnancy_or_postnatal"', 'Pregnancy or postnatal'], false)
+        ->assertSee('How did you hear about Sofya? (optional)')
+        ->assertSeeInOrder(['name="referral_source"', 'value="studio"', 'Gratz Pilates or FORM studio'], false);
+});
 
 it('rejects a session that is not published', function () {
     $hidden = Service::factory()->create();

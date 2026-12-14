@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\BookingGoal;
+use App\Enums\ReferralSource;
 use App\Mail\NewSessionRequest;
 use App\Models\Service;
 use App\Models\SessionRequest;
@@ -30,6 +32,21 @@ it('lists the request details and links to the admin panel', function () {
         ->assertSeeInHtml('Duet')
         ->assertSeeInHtml('Weekday mornings')
         ->assertSeeInHtml('/admin/session-requests', escape: false);
+});
+
+it('shows the intake answers only when the client gave them', function () {
+    $answered = new NewSessionRequest(SessionRequest::factory()->create([
+        'goal' => BookingGoal::BackOrNeckPain,
+        'referral_source' => ReferralSource::FriendOrClient,
+    ]));
+    $skipped = new NewSessionRequest(SessionRequest::factory()->create());
+
+    $answered->assertSeeInHtml('Back or neck pain')
+        ->assertSeeInHtml('Friend or client')
+        ->assertSeeInText('Brings them: Back or neck pain')
+        ->assertSeeInText('Heard from: Friend or client');
+    $skipped->assertDontSeeInHtml('Brings them')
+        ->assertDontSeeInHtml('Heard from');
 });
 
 it('says "Not sure yet" without a chosen session', function () {
