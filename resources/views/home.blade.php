@@ -27,7 +27,7 @@
         </header>
 
         <section class="wrap grid items-end gap-[clamp(2rem,5vw,5rem)] pt-[clamp(1.5rem,4vw,3rem)] md:grid-cols-[1.1fr_0.9fr]">
-            <div class="grid min-w-0 justify-items-start gap-7 md:pb-[clamp(2rem,6vw,5rem)]">
+            <div class="grid min-w-0 justify-items-start gap-7 md:self-start md:pt-[clamp(2rem,6vw,5rem)]">
                 <h1>Classical Pilates, one to one</h1>
                 <p class="max-w-[34rem] text-xl">Private sessions with {{ $studio['instructor'] }} in {{ $studio['city'] }}, for dancers, athletes, people recovering from injury, and anyone who wants to move better.</p>
                 <a class="btn" href="#book">Request a session</a>
@@ -128,6 +128,7 @@
                                 alt="Sofya arching back over the ladder barrel">
                         </div>
                     </div>
+                    <p class="mt-10"><a class="btn" href="#book">Request a session</a></p>
                 </div>
             </section>
         @endif
@@ -150,6 +151,7 @@
                             </figure>
                         @endforeach
                     </div>
+                    <p class="mt-10"><a class="btn" href="#book">Request a session</a></p>
                 </div>
             </section>
         @endif
@@ -158,6 +160,7 @@
             <div class="wrap grid gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[0.85fr_1.15fr]">
                 <div class="min-w-0">
                 <h2>Request a session</h2>
+                <p class="mt-4">Sofya usually replies within a day.</p>
                 <dl class="mt-8 grid gap-y-5">
                     <div class="min-w-0">
                         <dt class="text-[0.95rem] font-semibold">Email</dt>
@@ -166,10 +169,10 @@
                     <div class="min-w-0">
                         <dt class="text-[0.95rem] font-semibold">Studios</dt>
                         <dd>
-                            <ul class="grid gap-1">
+                            <ul class="grid gap-3">
                                 @foreach ($locations as $location)
                                     @php($line = "{$location['street']}, {$location['city']}, {$location['region']} {$location['postal_code']}")
-                                    <li><a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($location['name'].', '.$line) }}" target="_blank" rel="noopener">{{ $line }}</a></li>
+                                    <li><span class="block font-medium">{{ $location['name'] }}</span><a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($location['name'].', '.$line) }}" target="_blank" rel="noopener">{{ $line }}</a></li>
                                 @endforeach
                             </ul>
                         </dd>
