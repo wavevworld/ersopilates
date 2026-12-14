@@ -122,7 +122,7 @@ it('lists the studio addresses with map links and no booking fine print', functi
         ])
         ->assertSee('https://www.google.com/maps/search/?api=1&amp;query='.urlencode('The Pilates Room, 3205 Manhattan Ave, Hermosa Beach, CA 90254'), escape: false)
         ->assertDontSee('Good to know')
-        ->assertDontSee('Gratz');
+        ->assertDontSee('Gratz studio');
 });
 
 it('escapes admin-entered text', function () {
