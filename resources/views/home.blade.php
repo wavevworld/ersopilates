@@ -84,6 +84,7 @@
                         {{-- Sofya's own words, from her Instagram. --}}
                         <blockquote class="max-w-[38rem] border-l-2 border-maple pl-5 text-xl">“The pursuit of mastery, the mind-body connection, and the teacher-student bond are the key elements of Classical Pilates.”</blockquote>
                         <p class="max-w-[38rem] text-[0.95rem] text-soft">Featured by <a href="https://www.instagram.com/gratz_pilates/p/DMxyPR0MkjJ/" target="_blank" rel="noopener" class="underline">Gratz Pilates</a>, teaching the Teaser on the Spine Corrector with Trish Garland.</p>
+                        <p class="max-w-[38rem]"><a href="{{ $studio['instagram'] }}" target="_blank" rel="noopener">See Sofya teach on Instagram</a></p>
                     </div>
                 </div>
                 {{-- Three portrait photos and one landscape photo twice as wide share one row height; on phones the landscape one takes its own row. --}}
@@ -215,6 +216,21 @@
                         </select>
                         @error('service_id')<p id="f-service-error" class="text-[0.95rem] font-medium">{{ $message }}</p>@enderror
                     </div>
+
+                    {{-- Two optional questions: they tell Sofya who the site brings in, without tracking anyone. --}}
+                    @foreach ([['goal', 'What brings you to Pilates? (optional)', \App\Enums\BookingGoal::cases()], ['referral_source', 'How did you hear about Sofya? (optional)', \App\Enums\ReferralSource::cases()]] as [$field, $label, $options])
+                        <div class="grid min-w-0 content-start gap-1.5">
+                            <label for="f-{{ $field }}" class="text-[0.95rem] font-semibold">{{ $label }}</label>
+                            <select id="f-{{ $field }}" name="{{ $field }}" class="w-full rounded-md border border-ink bg-floor px-3.5 py-3"
+                                @error($field) aria-invalid="true" aria-describedby="f-{{ $field }}-error" @enderror>
+                                <option value="">Choose one</option>
+                                @foreach ($options as $option)
+                                    <option value="{{ $option->value }}" @selected(old($field) === $option->value)>{{ $option->getLabel() }}</option>
+                                @endforeach
+                            </select>
+                            @error($field)<p id="f-{{ $field }}-error" class="text-[0.95rem] font-medium">{{ $message }}</p>@enderror
+                        </div>
+                    @endforeach
 
                     <div class="grid min-w-0 gap-1.5 sm:col-span-2">
                         <label for="f-message" class="text-[0.95rem] font-semibold">Your goals, and when you are free</label>

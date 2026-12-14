@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\SessionRequests;
 
+use App\Enums\BookingGoal;
+use App\Enums\ReferralSource;
 use App\Filament\Resources\SessionRequests\Pages\ManageSessionRequests;
 use App\Models\SessionRequest;
 use BackedEnum;
@@ -16,6 +18,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -52,6 +55,8 @@ class SessionRequestResource extends Resource
                 TextEntry::make('email')->copyable(),
                 TextEntry::make('phone')->placeholder('—')->copyable(),
                 TextEntry::make('service.name')->label('Session')->placeholder('Not sure yet'),
+                TextEntry::make('goal')->label('What brings them')->placeholder('—'),
+                TextEntry::make('referral_source')->label('Heard from')->placeholder('—'),
                 TextEntry::make('message')->placeholder('—')->columnSpanFull(),
                 TextEntry::make('created_at')->label('Received')->dateTime(),
                 TextEntry::make('handled_at')->label('Handled')->dateTime()->placeholder('Not yet'),
@@ -70,6 +75,12 @@ class SessionRequestResource extends Resource
                 TextColumn::make('service.name')
                     ->label('Session')
                     ->placeholder('Not sure yet'),
+                TextColumn::make('goal')
+                    ->label('What brings them')
+                    ->placeholder('—'),
+                TextColumn::make('referral_source')
+                    ->label('Heard from')
+                    ->placeholder('—'),
                 TextColumn::make('created_at')
                     ->label('Received')
                     ->since()
@@ -90,6 +101,12 @@ class SessionRequestResource extends Resource
                         false: fn (Builder $query): Builder => $query->whereNull('handled_at'),
                         blank: fn (Builder $query): Builder => $query,
                     ),
+                SelectFilter::make('goal')
+                    ->label('What brings them')
+                    ->options(BookingGoal::class),
+                SelectFilter::make('referral_source')
+                    ->label('Heard from')
+                    ->options(ReferralSource::class),
             ])
             ->recordActions([
                 ViewAction::make(),

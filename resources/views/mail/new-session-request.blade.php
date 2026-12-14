@@ -17,6 +17,12 @@
                 <strong>Phone:</strong> {{ $sessionRequest->phone }}<br>
             @endif
             <strong>Session:</strong> {{ $sessionRequest->service->name ?? 'Not sure yet' }}
+            @if ($sessionRequest->goal)
+                <br><strong>Brings them:</strong> {{ $sessionRequest->goal->getLabel() }}
+            @endif
+            @if ($sessionRequest->referral_source)
+                <br><strong>Heard from:</strong> {{ $sessionRequest->referral_source->getLabel() }}
+            @endif
         </p>
 
         @if ($sessionRequest->message)

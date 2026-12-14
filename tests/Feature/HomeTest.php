@@ -197,6 +197,14 @@ it('quotes Sofya and links the Gratz Pilates feature in the about section', func
     ], false);
 });
 
+it('links to Sofya teaching on Instagram from the about section', function () {
+    get('/')->assertSeeInOrder([
+        'About Sofya',
+        'See Sofya teach on Instagram',
+        'Sofya in a bridge on the reformer',
+    ], false);
+});
+
 it('shows the photo strip in the about section', function () {
     get('/')
         ->assertSeeInOrder([

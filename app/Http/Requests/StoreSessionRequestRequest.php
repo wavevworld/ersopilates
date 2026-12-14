@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\BookingGoal;
+use App\Enums\ReferralSource;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -40,6 +42,8 @@ class StoreSessionRequestRequest extends FormRequest
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
             'service_id' => ['nullable', 'integer', Rule::exists('services', 'id')->where('is_published', true)],
+            'goal' => ['nullable', Rule::enum(BookingGoal::class)],
+            'referral_source' => ['nullable', Rule::enum(ReferralSource::class)],
             'message' => ['nullable', 'string', 'max:2000'],
         ];
     }
