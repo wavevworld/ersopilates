@@ -118,6 +118,7 @@ it('lists each studio by name and address with map links and no booking fine pri
     get('/')
         ->assertSeeInOrder([
             'FORM Classical Pilates LA',
+            'Fully equipped Gratz Pilates studio',
             '555 Pier Ave #10, Hermosa Beach, CA 90254',
             'The Pilates Room',
             '3205 Manhattan Ave, Hermosa Beach, CA 90254',
@@ -189,20 +190,15 @@ it('introduces the sessions with the classical method', function () {
     get('/')->assertSee('The Classical Pilates method of body conditioning');
 });
 
-it('quotes Sofya and links the Gratz Pilates feature in the about section', function () {
-    get('/')->assertSeeInOrder([
-        'About Sofya',
-        'the teacher-student bond are the key elements of Classical Pilates.',
-        'href="https://www.instagram.com/gratz_pilates/p/DMxyPR0MkjJ/" target="_blank" rel="noopener" class="underline">Gratz Pilates</a>',
-    ], false);
-});
-
-it('links to Sofya teaching on Instagram from the about section', function () {
-    get('/')->assertSeeInOrder([
-        'About Sofya',
-        'See Sofya teach on Instagram',
-        'Sofya in a bridge on the reformer',
-    ], false);
+it('quotes Sofya and links her Instagram in the about section', function () {
+    get('/')
+        ->assertSeeInOrder([
+            'About Sofya',
+            'the teacher-student bond are the key elements of Classical Pilates.',
+            'href="https://www.instagram.com/sofyaershova/" target="_blank" rel="noopener">Instagram</a>',
+            'Sofya in a bridge on the reformer',
+        ], false)
+        ->assertDontSee('Featured by');
 });
 
 it('shows the photo strip in the about section', function () {
