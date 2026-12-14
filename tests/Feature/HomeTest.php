@@ -188,7 +188,7 @@ it('quotes Sofya and links the Gratz Pilates feature in the about section', func
     get('/')->assertSeeInOrder([
         'About Sofya',
         'the teacher-student bond are the key elements of Classical Pilates.',
-        'href="https://www.instagram.com/gratz_pilates/p/DMxyPR0MkjJ/" target="_blank" rel="noopener">Gratz Pilates</a>',
+        'href="https://www.instagram.com/gratz_pilates/p/DMxyPR0MkjJ/" target="_blank" rel="noopener" class="underline">Gratz Pilates</a>',
     ], false);
 });
 

@@ -83,7 +83,7 @@
                         <p class="max-w-[38rem]">Sofya's Pilates training includes a comprehensive classical program at Romana Pilates International, WHP, Pilates for dancers (Basi Pilates), prenatal and postpartum Pilates, and Functional Range Conditioning (FRC). She continues her education under Master Instructor Trish Garland, personally chosen by Romana Kryzanowska, a leading disciple of Joseph Pilates.</p>
                         {{-- Sofya's own words, from her Instagram. --}}
                         <blockquote class="max-w-[38rem] border-l-2 border-maple pl-5 text-xl">“The pursuit of mastery, the mind-body connection, and the teacher-student bond are the key elements of Classical Pilates.”</blockquote>
-                        <p class="max-w-[38rem] text-[0.95rem] text-soft">Featured by <a href="https://www.instagram.com/gratz_pilates/p/DMxyPR0MkjJ/" target="_blank" rel="noopener">Gratz Pilates</a>, teaching the Teaser on the Spine Corrector with Trish Garland.</p>
+                        <p class="max-w-[38rem] text-[0.95rem] text-soft">Featured by <a href="https://www.instagram.com/gratz_pilates/p/DMxyPR0MkjJ/" target="_blank" rel="noopener" class="underline">Gratz Pilates</a>, teaching the Teaser on the Spine Corrector with Trish Garland.</p>
                     </div>
                 </div>
                 {{-- Three portrait photos and one landscape photo twice as wide share one row height; on phones the landscape one takes its own row. --}}
