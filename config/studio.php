@@ -27,7 +27,6 @@ return [
     'locations' => [
         [
             'name' => 'FORM Classical Pilates LA',
-            'note' => 'Fully equipped Gratz studio',
             'street' => '555 Pier Ave #10',
             'city' => 'Hermosa Beach',
             'region' => 'CA',
@@ -36,7 +35,6 @@ return [
         ],
         [
             'name' => 'The Pilates Room',
-            'note' => null,
             'street' => '3205 Manhattan Ave',
             'city' => 'Hermosa Beach',
             'region' => 'CA',
