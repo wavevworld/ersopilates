@@ -21,7 +21,7 @@ enum ReferralSource: string implements HasLabel
             self::Instagram => 'Instagram',
             self::GoogleSearch => 'Google search',
             self::FriendOrClient => 'Friend or client',
-            self::Studio => 'Gratz Pilates or FORM studio',
+            self::Studio => 'FORM or The Pilates Room studio',
             self::Other => 'Other',
         };
     }
