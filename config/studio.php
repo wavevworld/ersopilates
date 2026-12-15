@@ -24,9 +24,11 @@ return [
     'city' => 'Hermosa Beach',
 
     // Studios where sessions take place, in the order they are listed.
+    // An optional note is shown under the studio name.
     'locations' => [
         [
             'name' => 'FORM Classical Pilates LA',
+            'note' => 'Fully equipped Gratz Pilates studio',
             'street' => '555 Pier Ave #10',
             'city' => 'Hermosa Beach',
             'region' => 'CA',

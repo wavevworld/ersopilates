@@ -54,11 +54,11 @@ class HomeController extends Controller
     }
 
     /**
-     * @return list<array{name: string, street: string, city: string, region: string, postal_code: string, country: string}>
+     * @return list<array{name: string, note?: string, street: string, city: string, region: string, postal_code: string, country: string}>
      */
     private function locations(): array
     {
-        /** @var list<array{name: string, street: string, city: string, region: string, postal_code: string, country: string}> */
+        /** @var list<array{name: string, note?: string, street: string, city: string, region: string, postal_code: string, country: string}> */
         return Config::array('studio.locations');
     }
 }
