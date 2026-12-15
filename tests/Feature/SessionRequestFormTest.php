@@ -107,7 +107,7 @@ it('asks both intake questions as optional choices on the form', function () {
         ->assertSee('What brings you to Pilates? (optional)')
         ->assertSeeInOrder(['name="goal"', 'value="pregnancy_or_postnatal"', 'Pregnancy or postnatal'], false)
         ->assertSee('How did you hear about Sofya? (optional)')
-        ->assertSeeInOrder(['name="referral_source"', 'value="studio"', 'Gratz Pilates or FORM studio'], false);
+        ->assertSeeInOrder(['name="referral_source"', 'value="studio"', 'FORM or The Pilates Room studio'], false);
 });
 
 it('rejects a session that is not published', function () {
