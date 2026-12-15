@@ -101,6 +101,9 @@ listen.group = www-data
 pm = ondemand
 pm.max_children = 5
 pm.process_idle_timeout = 30s
+; The studio clip uploaded in the admin is up to 50 MB.
+php_admin_value[upload_max_filesize] = 64M
+php_admin_value[post_max_size] = 64M
 EOF
 systemctl restart php$PHP-fpm
 
@@ -116,7 +119,7 @@ server {
     root $BASE/current/public;
     index index.php;
     charset utf-8;
-    client_max_body_size 10m;
+    client_max_body_size 64m;
     server_tokens off;
 
     add_header X-Frame-Options SAMEORIGIN always;
