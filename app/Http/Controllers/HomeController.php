@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GalleryPhoto;
 use App\Models\Service;
+use App\Models\SitePhoto;
 use App\Models\Testimonial;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Config;
@@ -14,6 +16,8 @@ class HomeController extends Controller
         return view('home', [
             'services' => Service::query()->published()->ordered()->get(),
             'testimonials' => Testimonial::query()->published()->ordered()->get(),
+            'photos' => SitePhoto::bySlot(),
+            'gallery' => GalleryPhoto::query()->ordered()->get(),
             'locations' => $this->locations(),
             'schema' => $this->schema(),
         ]);

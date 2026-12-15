@@ -123,14 +123,3 @@ it('removes the photo with the testimonial', function () {
 
     Storage::disk('public')->assertMissing((string) $path);
 });
-
-/**
- * A real 1x1 PNG: square, as the upload requires, and built without the GD extension
- * that UploadedFile::fake()->image() needs.
- */
-function photo(string $name): UploadedFile
-{
-    $png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-
-    return UploadedFile::fake()->createWithContent($name, (string) base64_decode($png, true));
-}

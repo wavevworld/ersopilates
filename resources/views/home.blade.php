@@ -5,7 +5,7 @@
 <x-layouts.site
     title="ErSo Pilates | Classical Pilates in Hermosa Beach"
     description="Private classical Pilates sessions with Sofya Ershova in Hermosa Beach: for dancers, athletes, recovery after injury, and pre and post natal clients."
-    :og-image="Vite::asset('resources/images/hero-inversion.webp')"
+    :og-image="$photos['hero']->url()"
 >
     @push('head')
         <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR) !!}</script>
@@ -33,8 +33,8 @@
                 <a class="btn" href="#book">Request a session</a>
             </div>
             <div class="arch aspect-[4/5.4] min-w-0">
-                <img class="photo object-[50%_60%]" src="{{ Vite::asset('resources/images/hero-inversion.webp') }}" width="1200" height="1680" fetchpriority="high"
-                    alt="Sofya in a vertical inversion over the ladder barrel in a mint-walled studio">
+                <img class="photo object-[50%_60%]" src="{{ $photos['hero']->url() }}" width="{{ $photos['hero']->width ?? 1200 }}" height="{{ $photos['hero']->height ?? 1680 }}" fetchpriority="high"
+                    alt="{{ $photos['hero']->altText() }}">
             </div>
         </section>
     </div>
@@ -47,8 +47,8 @@
                 <div class="relative aspect-video overflow-hidden rounded-[1.5rem] bg-ink">
                     <a href="https://www.youtube.com/watch?v={{ $studio['youtube_video_id'] }}" data-youtube="{{ $studio['youtube_video_id'] }}"
                         class="group block h-full" aria-label="Play the video">
-                        <img class="photo object-[50%_35%] opacity-90 transition-opacity group-hover:opacity-100" src="{{ Vite::asset('resources/images/barrel-arch.webp') }}"
-                            width="1200" height="1680" loading="lazy" alt="">
+                        <img class="photo object-[50%_35%] opacity-90 transition-opacity group-hover:opacity-100" src="{{ $photos['sessions']->url() }}"
+                            width="{{ $photos['sessions']->width ?? 1200 }}" height="{{ $photos['sessions']->height ?? 1680 }}" loading="lazy" alt="">
                         <span class="absolute inset-0 grid place-items-center">
                             <span class="grid size-20 place-items-center rounded-full bg-floor/90 transition-transform group-hover:scale-105">
                                 <svg viewBox="0 0 24 24" class="ml-1 size-8 fill-ink" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
@@ -66,7 +66,7 @@
                          keeps the page load at the photo. The play button stays hidden until app.js can run it. --}}
                     <div class="arch relative aspect-[4/5] min-w-0">
                         <video class="photo object-[70%_20%]" data-on-demand muted loop playsinline preload="none" width="720" height="900"
-                            poster="{{ Vite::asset('resources/images/portrait.webp') }}" role="img" aria-label="Portrait of Sofya Ershova in the studio">
+                            poster="{{ $photos['portrait']->url() }}" role="img" aria-label="{{ $photos['portrait']->altText() }}">
                             <source src="{{ asset('videos/sofya-teaching.mp4') }}" type="video/mp4">
                         </video>
                         <button type="button" data-play hidden aria-label="Play the video"
@@ -86,18 +86,16 @@
                         <p class="max-w-[38rem]"><a href="{{ $studio['instagram'] }}" target="_blank" rel="noopener">Instagram</a></p>
                     </div>
                 </div>
-                {{-- Three portrait photos and one landscape photo twice as wide share one row height; on phones the landscape one takes its own row. --}}
-                <div class="mt-[clamp(3rem,6vw,5rem)] grid grid-cols-3 gap-3 md:grid-cols-[1fr_1fr_1fr_2fr]">
-                    @foreach ([
-                        ['strip-barrel-leg', 900, 1200, 'Sofya extending one leg up over the ladder barrel'],
-                        ['strip-reformer-straps', 900, 1200, 'Sofya kneeling on the reformer, pulling the straps'],
-                        ['strip-barrel-star', 900, 1200, 'Sofya in a star shape on the ladder barrel'],
-                        ['strip-reformer-bridge', 1200, 800, 'Sofya in a bridge on the reformer'],
-                    ] as [$image, $width, $height, $alt])
-                        <img class="{{ $width > $height ? 'col-span-3 md:col-span-1 aspect-[3/2]' : 'aspect-[3/4]' }} h-full w-full rounded-[1rem] object-cover"
-                            src="{{ Vite::asset("resources/images/$image.webp") }}" width="{{ $width }}" height="{{ $height }}" loading="lazy" alt="{{ $alt }}">
-                    @endforeach
-                </div>
+                @if ($gallery->isNotEmpty())
+                    {{-- Portrait photos take one column and landscape ones two (on phones, a row of their own),
+                         so three portrait photos and one landscape fill a row. --}}
+                    <div class="mt-[clamp(3rem,6vw,5rem)] grid grid-cols-3 gap-3 md:grid-cols-5">
+                        @foreach ($gallery as $photo)
+                            <img class="{{ $photo->isLandscape() ? 'col-span-3 md:col-span-2 aspect-[3/2]' : 'aspect-[3/4]' }} h-full w-full rounded-[1rem] object-cover"
+                                src="{{ $photo->imageUrl() }}" width="{{ $photo->width ?? 900 }}" height="{{ $photo->height ?? 1200 }}" loading="lazy" alt="{{ $photo->alt }}">
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </section>
 
@@ -124,8 +122,8 @@
                             @endforeach
                         </ul>
                         <div class="arch hidden aspect-[3/4.2] min-w-0 md:block">
-                            <img class="photo" src="{{ Vite::asset('resources/images/barrel-arch.webp') }}" width="1200" height="1680" loading="lazy"
-                                alt="Sofya arching back over the ladder barrel">
+                            <img class="photo" src="{{ $photos['sessions']->url() }}" width="{{ $photos['sessions']->width ?? 1200 }}" height="{{ $photos['sessions']->height ?? 1680 }}" loading="lazy"
+                                alt="{{ $photos['sessions']->altText() }}">
                         </div>
                     </div>
                     <p class="mt-10"><a class="btn" href="#book">Request a session</a></p>
