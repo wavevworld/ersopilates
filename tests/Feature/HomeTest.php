@@ -1,6 +1,9 @@
 <?php
 
+use App\Enums\PhotoSlot;
+use App\Models\GalleryPhoto;
 use App\Models\Service;
+use App\Models\SitePhoto;
 use App\Models\Testimonial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -196,19 +199,36 @@ it('quotes Sofya and links her Instagram in the about section', function () {
             'About Sofya',
             'the teacher-student bond are the key elements of Classical Pilates.',
             'href="https://www.instagram.com/sofyaershova/" target="_blank" rel="noopener">Instagram</a>',
-            'Sofya in a bridge on the reformer',
         ], false)
         ->assertDontSee('Featured by');
 });
 
-it('shows the photo strip in the about section', function () {
+it('shows the strip photos in their order, landscape ones wider', function () {
+    Storage::fake('public');
+    GalleryPhoto::factory()->create(['path' => photo('wide.png', 3, 2)->store('gallery', 'public'), 'alt' => 'Second photo', 'sort_order' => 2]);
+    GalleryPhoto::factory()->create(['path' => photo('tall.png', 3, 4)->store('gallery', 'public'), 'alt' => 'First photo', 'sort_order' => 1]);
+
+    get('/')->assertSeeInOrder([
+        'About Sofya',
+        'class="aspect-[3/4] h-full', 'alt="First photo"',
+        'class="col-span-3 md:col-span-2 aspect-[3/2] h-full', 'alt="Second photo"',
+    ], false);
+});
+
+it('omits the strip without photos', function () {
+    get('/')->assertDontSee('md:grid-cols-5', false);
+});
+
+it('shows an uploaded page photo with its description and size', function () {
+    Storage::fake('public');
+    SitePhoto::query()->where('slot', PhotoSlot::Hero)->sole()
+        ->update(['path' => photo('hero.png', 3, 4)->store('site', 'public'), 'alt' => 'Sofya on the Cadillac']);
+
     get('/')
-        ->assertSeeInOrder([
-            'Sofya extending one leg up over the ladder barrel',
-            'Sofya kneeling on the reformer, pulling the straps',
-            'Sofya in a star shape on the ladder barrel',
-            'Sofya in a bridge on the reformer',
-        ]);
+        ->assertSee('/storage/site/', false)
+        ->assertSee('width="3" height="4" fetchpriority="high"', false)
+        ->assertSee('alt="Sofya on the Cadillac"', false)
+        ->assertSee('aria-label="'.PhotoSlot::Portrait->defaultAlt().'"', false);
 });
 
 it('shows the portrait as the poster of a studio video that plays only on request', function () {
