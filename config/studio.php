@@ -17,9 +17,6 @@ return [
     'email' => 'sofya.ershova@gmail.com',
     'instagram' => 'https://www.instagram.com/sofyaershova/',
 
-    // The id from youtube.com/watch?v=<id>. Empty hides the video block.
-    'youtube_video_id' => null,
-
     // The town named in the headline and footer; every studio below is in it.
     'city' => 'Hermosa Beach',
 

@@ -40,15 +40,15 @@
     </div>
 
     <main>
-        @if (filled($studio['youtube_video_id']))
+        @if ($youtubeId !== null)
             {{-- Only a local photo loads with the page. The YouTube player, and with it any
                  request to Google, comes on click; without JS the link opens the video on YouTube. --}}
             <section aria-label="Video" class="wrap pt-[clamp(3rem,7vw,6rem)]">
                 <div class="relative aspect-video overflow-hidden rounded-[1.5rem] bg-ink">
-                    <a href="https://www.youtube.com/watch?v={{ $studio['youtube_video_id'] }}" data-youtube="{{ $studio['youtube_video_id'] }}"
+                    <a href="https://www.youtube.com/watch?v={{ $youtubeId }}" data-youtube="{{ $youtubeId }}"
                         class="group block h-full" aria-label="Play the video">
-                        <img class="photo object-[50%_35%] opacity-90 transition-opacity group-hover:opacity-100" src="{{ $photos['sessions']->url() }}"
-                            width="{{ $photos['sessions']->width ?? 1200 }}" height="{{ $photos['sessions']->height ?? 1680 }}" loading="lazy" alt="">
+                        <img class="photo object-[50%_35%] opacity-90 transition-opacity group-hover:opacity-100" src="{{ $photos['video_cover']->url() }}"
+                            width="{{ $photos['video_cover']->width ?? 1200 }}" height="{{ $photos['video_cover']->height ?? 1680 }}" loading="lazy" alt="">
                         <span class="absolute inset-0 grid place-items-center">
                             <span class="grid size-20 place-items-center rounded-full bg-floor/90 transition-transform group-hover:scale-105">
                                 <svg viewBox="0 0 24 24" class="ml-1 size-8 fill-ink" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
@@ -67,7 +67,7 @@
                     <div class="arch relative aspect-[4/5] min-w-0">
                         <video class="photo object-[70%_20%]" data-on-demand muted loop playsinline preload="none" width="720" height="900"
                             poster="{{ $photos['portrait']->url() }}" role="img" aria-label="{{ $photos['portrait']->altText() }}">
-                            <source src="{{ asset('videos/sofya-teaching.mp4') }}" type="video/mp4">
+                            <source src="{{ $clipUrl }}" type="video/mp4">
                         </video>
                         <button type="button" data-play hidden aria-label="Play the video"
                             class="absolute bottom-5 left-5 grid size-12 place-items-center rounded-full bg-floor/90 transition-transform hover:scale-105">

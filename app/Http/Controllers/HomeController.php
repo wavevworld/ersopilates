@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Setting;
+use App\Filament\Pages\ManageVideo;
 use App\Models\GalleryPhoto;
 use App\Models\Service;
 use App\Models\SitePhoto;
+use App\Models\SiteSetting;
 use App\Models\Testimonial;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
 {
@@ -18,9 +22,21 @@ class HomeController extends Controller
             'testimonials' => Testimonial::query()->published()->ordered()->get(),
             'photos' => SitePhoto::bySlot(),
             'gallery' => GalleryPhoto::query()->ordered()->get(),
+            'clipUrl' => $this->clipUrl(),
+            'youtubeId' => SiteSetting::get(Setting::YouTubeVideoId),
             'locations' => $this->locations(),
             'schema' => $this->schema(),
         ]);
+    }
+
+    /**
+     * The clip Sofya uploaded, or the one that came with the site.
+     */
+    private function clipUrl(): string
+    {
+        $path = SiteSetting::get(Setting::StudioClip);
+
+        return $path === null ? asset('videos/sofya-teaching.mp4') : Storage::disk(ManageVideo::CLIP_DISK)->url($path);
     }
 
     /**
