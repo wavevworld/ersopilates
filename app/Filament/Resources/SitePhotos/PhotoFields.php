@@ -23,6 +23,7 @@ final class PhotoFields
             ->automaticallyResizeImagesMode('contain')
             ->automaticallyResizeImagesToWidth('1600')
             ->automaticallyResizeImagesToHeight('1600')
+            ->automaticallyUpscaleImagesWhenResizing(false)
             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
             ->maxSize(10240)
             ->disk(SitePhoto::IMAGE_DISK)
