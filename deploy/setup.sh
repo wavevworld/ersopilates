@@ -155,6 +155,8 @@ server {
 }
 EOF
 fi
+# The upload limit is kept in step on a server set up by an older version of this script.
+sed -i 's/client_max_body_size [0-9]*[mM];/client_max_body_size 64m;/' /etc/nginx/sites-available/$APP
 ln -sfn /etc/nginx/sites-available/$APP /etc/nginx/sites-enabled/$APP
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
