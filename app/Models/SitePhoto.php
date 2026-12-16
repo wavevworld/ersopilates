@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Vite;
 
 /**
- * The photo in one fixed place of the page. A row exists for every slot; an empty path
- * means the bundled photo is shown.
+ * The photo in one fixed place of the page. The admin page adds a row for every slot; a
+ * missing row or an empty path means the bundled photo is shown.
  *
  * @property PhotoSlot $slot
  * @property string|null $path
@@ -46,6 +46,20 @@ class SitePhoto extends Model
         }
 
         return $bySlot;
+    }
+
+    /**
+     * Adds a row for every slot that has none yet. A migration must not add it: deploy.sh
+     * migrates while the previous release still serves, and its enum has no such case.
+     */
+    public static function ensureSlots(): void
+    {
+        $now = now();
+
+        self::query()->insertOrIgnore(array_map(
+            fn (PhotoSlot $slot): array => ['slot' => $slot->value, 'created_at' => $now, 'updated_at' => $now],
+            PhotoSlot::cases(),
+        ));
     }
 
     public function url(): string

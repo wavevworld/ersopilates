@@ -27,11 +27,13 @@ function slotPhoto(PhotoSlot $slot): SitePhoto
     return SitePhoto::query()->where('slot', $slot)->sole();
 }
 
-it('comes with one row for every slot', function () {
-    expect(SitePhoto::query()->pluck('slot')->all())->toEqualCanonicalizing(PhotoSlot::cases());
+it('adds a row for every slot when opened', function () {
+    expect(SitePhoto::query()->where('slot', PhotoSlot::VideoCover)->exists())->toBeFalse();
 
-    Livewire::test(ManageSitePhotos::class)
-        ->assertCanSeeTableRecords(SitePhoto::query()->get())
+    $page = Livewire::test(ManageSitePhotos::class);
+
+    expect(SitePhoto::query()->pluck('slot')->all())->toEqualCanonicalizing(PhotoSlot::cases());
+    $page->assertCanSeeTableRecords(SitePhoto::query()->get())
         ->assertActionDoesNotExist('create');
 });
 

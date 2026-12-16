@@ -1,9 +1,11 @@
 <?php
 
 use App\Enums\PhotoSlot;
+use App\Enums\Setting;
 use App\Models\GalleryPhoto;
 use App\Models\Service;
 use App\Models\SitePhoto;
+use App\Models\SiteSetting;
 use App\Models\Testimonial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -172,19 +174,32 @@ it('builds canonical links from the app url, not the request host', function () 
 });
 
 it('hides the video block without a video id', function () {
-    config(['studio.youtube_video_id' => null]);
-
     get('/')->assertDontSee('data-youtube', escape: false);
 });
 
-it('shows the video as a local poster linking to youtube', function () {
-    config(['studio.youtube_video_id' => 'abc123XYZ_-']);
+it('shows the video as its own local cover linking to youtube', function () {
+    Storage::fake('public');
+    SiteSetting::put(Setting::YouTubeVideoId, 'abc123XYZ_-');
+    SitePhoto::ensureSlots();
+    SitePhoto::query()->where('slot', PhotoSlot::VideoCover)->sole()
+        ->update(['path' => photo('cover.png', 16, 9)->store('site', 'public'), 'alt' => 'Cover']);
 
     get('/')
-        ->assertSee('href="https://www.youtube.com/watch?v=abc123XYZ_-"', escape: false)
-        ->assertSee('data-youtube="abc123XYZ_-"', escape: false)
+        ->assertSeeInOrder([
+            'href="https://www.youtube.com/watch?v=abc123XYZ_-" data-youtube="abc123XYZ_-"',
+            '/storage/site/',
+            'About Sofya',
+        ], false)
         ->assertDontSee('<iframe', escape: false)
         ->assertDontSee('ytimg.com', escape: false);
+});
+
+it('plays the uploaded studio clip instead of the bundled one', function () {
+    SiteSetting::put(Setting::StudioClip, 'videos/new-clip.mp4');
+
+    get('/')
+        ->assertSee('<source src="'.Storage::disk('public')->url('videos/new-clip.mp4').'" type="video/mp4">', false)
+        ->assertDontSee('videos/sofya-teaching.mp4', false);
 });
 
 it('introduces the sessions with the classical method', function () {
