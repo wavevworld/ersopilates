@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -18,10 +17,6 @@ return new class extends Migration
             $table->text('value')->nullable();
             $table->timestamps();
         });
-
-        // The YouTube block gets its own cover instead of sharing the photo next to the sessions.
-        $now = now();
-        DB::table('site_photos')->insertOrIgnore(['slot' => 'video_cover', 'created_at' => $now, 'updated_at' => $now]);
     }
 
     /**
@@ -30,6 +25,5 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('site_settings');
-        DB::table('site_photos')->where('slot', 'video_cover')->delete();
     }
 };

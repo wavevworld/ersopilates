@@ -19,6 +19,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * The studio clip in the about portrait and the YouTube video above the about section.
@@ -53,14 +54,17 @@ class ManageVideo extends Page
         return $schema
             ->statePath('data')
             ->components([
-                // H.264 MP4 is the one format every browser plays; iPhones record HEVC by default.
+                // Browsers play H.264; iPhones record HEVC unless "Most Compatible" is set, and save
+                // it as a QuickTime .mov. MOV and MP4 are near-identical containers, so a .mov is
+                // stored as .mp4: nginx then serves it as video/mp4, which Firefox plays too.
                 FileUpload::make('studio_clip')
                     ->label('Studio clip')
-                    ->helperText('A short silent MP4 (up to 50 MB) that plays in the portrait in About. On iPhone: set Settings > Camera > Formats to "Most Compatible" before filming. Leave empty to show the clip that came with the site.')
-                    ->acceptedFileTypes(['video/mp4'])
+                    ->helperText('A short silent video (MP4 or MOV, up to 50 MB) that plays in the portrait in About. On iPhone: set Settings > Camera > Formats to "Most Compatible" before filming. Leave empty to show the clip that came with the site.')
+                    ->acceptedFileTypes(['video/mp4', 'video/quicktime'])
                     ->maxSize(51200)
                     ->disk(self::CLIP_DISK)
                     ->directory('videos')
+                    ->getUploadedFileNameForStorageUsing(fn (): string => Str::ulid().'.mp4')
                     ->visibility('public'),
                 TextInput::make('youtube_url')
                     ->label('YouTube video')

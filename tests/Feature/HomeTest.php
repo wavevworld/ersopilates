@@ -180,6 +180,7 @@ it('hides the video block without a video id', function () {
 it('shows the video as its own local cover linking to youtube', function () {
     Storage::fake('public');
     SiteSetting::put(Setting::YouTubeVideoId, 'abc123XYZ_-');
+    SitePhoto::ensureSlots();
     SitePhoto::query()->where('slot', PhotoSlot::VideoCover)->sole()
         ->update(['path' => photo('cover.png', 16, 9)->store('site', 'public'), 'alt' => 'Cover']);
 

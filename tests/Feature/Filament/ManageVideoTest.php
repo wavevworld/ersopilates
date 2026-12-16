@@ -59,9 +59,21 @@ it('rejects a link that is not a youtube video', function (string $url) {
     expect(SiteSetting::get(Setting::YouTubeVideoId))->toBeNull();
 })->with(['https://vimeo.com/123456', 'https://www.youtube.com/@sofyaershova', 'not a link']);
 
-it('rejects a clip that is not an mp4', function () {
+it('stores an iphone mov clip as mp4 so every browser plays it', function () {
     Livewire::test(ManageVideo::class)
-        ->fillForm(['studio_clip' => UploadedFile::fake()->create('clip.mov', 100, 'video/quicktime')])
+        ->fillForm(['studio_clip' => UploadedFile::fake()->create('IMG_0042.MOV', 100, 'video/quicktime')])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $path = (string) SiteSetting::get(Setting::StudioClip);
+
+    expect($path)->toStartWith('videos/')->toEndWith('.mp4');
+    Storage::disk('public')->assertExists($path);
+});
+
+it('rejects a clip that is not an mp4 or a mov', function () {
+    Livewire::test(ManageVideo::class)
+        ->fillForm(['studio_clip' => UploadedFile::fake()->create('clip.webm', 100, 'video/webm')])
         ->call('save')
         ->assertHasFormErrors(['studio_clip']);
 });
