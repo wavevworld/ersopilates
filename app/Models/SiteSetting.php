@@ -22,6 +22,25 @@ class SiteSetting extends Model
         return is_string($value) && $value !== '' ? $value : null;
     }
 
+    /**
+     * Every setting, with its default where it is empty, in one query.
+     *
+     * @return array<string, string|null>
+     */
+    public static function withDefaults(): array
+    {
+        $stored = self::query()->pluck('value', 'key');
+
+        $values = [];
+
+        foreach (Setting::cases() as $key) {
+            $value = $stored->get($key->value);
+            $values[$key->value] = is_string($value) && $value !== '' ? $value : $key->default();
+        }
+
+        return $values;
+    }
+
     public static function put(Setting $key, ?string $value): void
     {
         self::query()->updateOrCreate(['key' => $key], ['value' => $value === '' ? null : $value]);

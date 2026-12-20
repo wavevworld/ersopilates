@@ -7,39 +7,17 @@ return [
     | Studio Contact Details
     |--------------------------------------------------------------------------
     |
-    | Public business details shown on the site and used for structured data.
-    | The phone is not published: visitors reach the studio by email or the form.
+    | Business details of the site. The email receives session requests; the email,
+    | Instagram link and studios shown on the page are edited in the admin, with the
+    | email and Instagram link here as their defaults. The phone is not published.
     |
     */
 
     'name' => 'ErSo Pilates',
-    'instructor' => 'Sofya Ershova',
     'email' => 'sofya.ershova@gmail.com',
     'instagram' => 'https://www.instagram.com/sofyaershova/',
 
-    // The town named in the headline and footer; every studio below is in it.
+    // The town named in the footer.
     'city' => 'Hermosa Beach',
-
-    // Studios where sessions take place, in the order they are listed.
-    // An optional note is shown under the studio name.
-    'locations' => [
-        [
-            'name' => 'FORM Classical Pilates LA',
-            'note' => 'Fully equipped Gratz Pilates studio',
-            'street' => '555 Pier Ave #10',
-            'city' => 'Hermosa Beach',
-            'region' => 'CA',
-            'postal_code' => '90254',
-            'country' => 'US',
-        ],
-        [
-            'name' => 'The Pilates Room',
-            'street' => '3205 Manhattan Ave',
-            'city' => 'Hermosa Beach',
-            'region' => 'CA',
-            'postal_code' => '90254',
-            'country' => 'US',
-        ],
-    ],
 
 ];

@@ -28,8 +28,8 @@
 
         <section class="wrap grid items-end gap-[clamp(2rem,5vw,5rem)] pt-[clamp(1.5rem,4vw,3rem)] md:grid-cols-[1.1fr_0.9fr]">
             <div class="grid min-w-0 justify-items-start gap-7 md:self-start md:pt-[clamp(2rem,6vw,5rem)]">
-                <h1>Classical Pilates, one to one</h1>
-                <p class="max-w-[34rem] text-xl">Private sessions with {{ $studio['instructor'] }} in {{ $studio['city'] }}, for dancers, athletes, people recovering from injury, and anyone who wants to move better.</p>
+                <h1>{{ $texts['hero_headline'] }}</h1>
+                <p class="max-w-[34rem] text-xl">{{ $texts['hero_subheading'] }}</p>
                 <a class="btn" href="#book">Request a session</a>
             </div>
             <div class="arch aspect-[4/5.4] min-w-0">
@@ -77,13 +77,11 @@
                     </div>
                     <div class="grid min-w-0 gap-5">
                         <h2>About Sofya</h2>
-                        <p class="max-w-[38rem]">Sofya is a Romana Pilates International certified Pilates instructor offering instruction in Los Angeles, California.</p>
-                        <p class="max-w-[38rem]">Sofya was born in Vladivostok, Russia, where she received extensive dance training. While dancing professionally in New York City, she discovered Pilates and was immediately drawn to the method's emphasis on the mind-body connection and quality of movement.</p>
-                        <p class="max-w-[38rem]">For over a decade, Sofya worked with award-winning ballet dancers and rhythmic gymnasts in NYC, incorporating Pilates into her teaching to enhance performance and strengthen both body and mind. She then transitioned her focus to post-rehabilitation clientele, working with clients in Los Angeles experiencing chronic pain, nerve damage, muscle atrophy, joint conditions, and various post-treatment needs. Witnessing her clients' transformations through Pilates is a source of great joy for Sofya.</p>
-                        <p class="max-w-[38rem]">Sofya's Pilates training includes a comprehensive classical program at Romana Pilates International, WHP, Pilates for dancers (Basi Pilates), prenatal and postpartum Pilates, and Functional Range Conditioning (FRC). She continues her education under Master Instructor Trish Garland, personally chosen by Romana Kryzanowska, a leading disciple of Joseph Pilates.</p>
-                        {{-- Sofya's own words, from her Instagram. --}}
-                        <blockquote class="max-w-[38rem] border-l-2 border-maple pl-5 text-xl">“The pursuit of mastery, the mind-body connection, and the teacher-student bond are the key elements of Classical Pilates.”</blockquote>
-                        <p class="max-w-[38rem]"><a href="{{ $studio['instagram'] }}" target="_blank" rel="noopener">Instagram</a></p>
+                        @foreach ($about as $paragraph)
+                            <p class="max-w-[38rem]">{{ $paragraph }}</p>
+                        @endforeach
+                        <blockquote class="max-w-[38rem] border-l-2 border-maple pl-5 text-xl">“{{ $texts['about_quote'] }}”</blockquote>
+                        <p class="max-w-[38rem]"><a href="{{ $texts['instagram_url'] }}" target="_blank" rel="noopener">Instagram</a></p>
                     </div>
                 </div>
                 @if ($gallery->isNotEmpty())
@@ -103,7 +101,7 @@
             <section id="sessions" class="band bg-wall">
                 <div class="wrap">
                     <h2>Sessions</h2>
-                    <p class="mt-5 max-w-[42rem] text-xl">The Classical Pilates method of body conditioning is an exercise system focused on improving flexibility, strength, and balance for the whole body. It is a series of controlled, systematic movements coupled with focused breathing patterns that engage your body, mind, and spirit.</p>
+                    <p class="mt-5 max-w-[42rem] text-xl">{{ $texts['sessions_intro'] }}</p>
                     <div class="mt-10 grid items-start gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[1.25fr_0.75fr]">
                         <ul class="min-w-0">
                             @foreach ($services as $service)
@@ -158,23 +156,24 @@
             <div class="wrap grid gap-[clamp(2rem,6vw,6rem)] md:grid-cols-[0.85fr_1.15fr]">
                 <div class="min-w-0">
                 <h2>Request a session</h2>
-                <p class="mt-4">Sofya usually replies within a day.</p>
+                <p class="mt-4">{{ $texts['reply_promise'] }}</p>
                 <dl class="mt-8 grid gap-y-5">
                     <div class="min-w-0">
                         <dt class="text-[0.95rem] font-semibold">Email</dt>
-                        <dd class="[overflow-wrap:anywhere]"><a href="mailto:{{ $studio['email'] }}">{{ $studio['email'] }}</a></dd>
+                        <dd class="[overflow-wrap:anywhere]"><a href="mailto:{{ $texts['public_email'] }}">{{ $texts['public_email'] }}</a></dd>
                     </div>
+                    @if ($studios->isNotEmpty())
                     <div class="min-w-0">
                         <dt class="text-[0.95rem] font-semibold">Studios</dt>
                         <dd>
                             <ul class="grid gap-3">
-                                @foreach ($locations as $location)
-                                    @php($line = "{$location['street']}, {$location['city']}, {$location['region']} {$location['postal_code']}")
-                                    <li><span class="block font-medium">{{ $location['name'] }}</span>@isset($location['note'])<span class="block text-[0.95rem] text-soft">{{ $location['note'] }}</span>@endisset<a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($location['name'].', '.$line) }}" target="_blank" rel="noopener">{{ $line }}</a></li>
+                                @foreach ($studios as $place)
+                                    <li><span class="block font-medium">{{ $place->name }}</span>@if (filled($place->note))<span class="block text-[0.95rem] text-soft">{{ $place->note }}</span>@endif<a href="{{ $place->mapsUrl() }}" target="_blank" rel="noopener">{{ $place->addressLine() }}</a></li>
                                 @endforeach
                             </ul>
                         </dd>
                     </div>
+                    @endif
                 </dl>
                 </div>
 
@@ -248,6 +247,6 @@
 
     <footer class="wrap flex flex-wrap justify-between gap-x-8 gap-y-3 py-8 text-[0.95rem]">
         <span>{{ $studio['name'] }}, {{ $studio['city'] }}</span>
-        <a href="{{ $studio['instagram'] }}">Instagram</a>
+        <a href="{{ $texts['instagram_url'] }}">Instagram</a>
     </footer>
 </x-layouts.site>
