@@ -6,6 +6,7 @@ use App\Models\GalleryPhoto;
 use App\Models\Service;
 use App\Models\SitePhoto;
 use App\Models\SiteSetting;
+use App\Models\Studio;
 use App\Models\Testimonial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -94,7 +95,7 @@ it('omits the clients section without published testimonials', function () {
 });
 
 it('shows the studio email and no phone', function () {
-    config(['studio.email' => 'hello@example.com']);
+    SiteSetting::put(Setting::PublicEmail, 'hello@example.com');
 
     get('/')
         ->assertSee('mailto:hello@example.com', escape: false)
@@ -258,4 +259,34 @@ it('shows the portrait as the poster of a studio video that plays only on reques
         ->assertDontSee('autoplay', false);
 
     expect(public_path('videos/sofya-teaching.mp4'))->toBeFile();
+});
+
+it('shows the texts Sofya edited, with about split into escaped paragraphs', function () {
+    SiteSetting::put(Setting::HeroHeadline, 'Pilates with Sofya');
+    SiteSetting::put(Setting::About, "First paragraph.\r\n\r\nSecond <b>one</b>\nstill second.");
+
+    get('/')
+        ->assertSee('<h1>Pilates with Sofya</h1>', false)
+        ->assertSee('<p class="max-w-[38rem]">First paragraph.</p>', false)
+        ->assertSee('Second &lt;b&gt;one&lt;/b&gt;', false)
+        ->assertDontSee('Classical Pilates, one to one')
+        ->assertDontSee('Romana Pilates International certified');
+});
+
+it('lists the studios in their order', function () {
+    Studio::query()->where('name', 'The Pilates Room')->update(['sort_order' => 0]);
+
+    get('/')->assertSeeInOrder(['The Pilates Room', 'FORM Classical Pilates LA']);
+});
+
+it('leaves out the studios and the address without any studio', function () {
+    Studio::query()->delete();
+
+    $html = (string) get('/')->assertOk()->assertDontSee('<dt class="text-[0.95rem] font-semibold">Studios</dt>', false)->getContent();
+
+    preg_match('#<script type="application/ld\+json">(.+?)</script>#s', $html, $matches);
+    $data = json_decode($matches[1] ?? '', true, flags: JSON_THROW_ON_ERROR);
+
+    expect($data)->toHaveKey('@type', 'HealthClub')
+        ->and(is_array($data) && (isset($data['address']) || isset($data['location'])))->toBeFalse();
 });
